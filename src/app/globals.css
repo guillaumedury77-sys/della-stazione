@@ -1166,7 +1166,7 @@ p {
   position: relative;
   display: block;
   width: 7rem;
-  height: calc(3rem + (var(--n) - 1) * 0.85rem);
+  height: calc(3.6rem + (var(--n) - 1) * 0.85rem);
 }
 /* chaque spécialité posée sur la précédente, légèrement décalée : on compte les couches */
 .stack img {
@@ -1177,6 +1177,13 @@ p {
   height: auto;
   transform: translateX(calc(var(--i) * 0.25rem)) rotate(calc(-3deg + var(--i) * 1.5deg));
   filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.55));
+}
+/* photo non détourée dans une pile : recadrée en rond */
+.stack img.stack__round {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .board__pizzas {
   display: flex;
@@ -1219,12 +1226,18 @@ p {
   }
 }
 @media (max-width: 560px) {
+  /* pile à gauche, texte et avantage l'un sous l'autre à droite */
   .board__row {
-    grid-template-columns: 1fr auto;
-    gap: 0.5rem 1rem;
+    grid-template-columns: 6rem 1fr;
+    gap: 0.35rem 1rem;
   }
-  .board__pizzas {
-    grid-column: 1 / -1;
+  .board__row .stack {
+    grid-row: span 2;
+    transform: scale(0.85);
+    transform-origin: left center;
+  }
+  .board__deal {
+    text-align: left;
   }
   .board__deal strong {
     font-size: 1.3rem;
@@ -1362,6 +1375,20 @@ p {
   line-height: 1.4;
   font-weight: 500;
 }
+.reviews__note,
+.treats__note,
+.carte__note {
+  margin-top: 1rem;
+  font-size: var(--fs-s);
+  color: var(--muted);
+  max-width: 70ch;
+}
+.reviews__note {
+  margin-bottom: 1.25rem;
+}
+.reviews__note a {
+  color: var(--orange-ink);
+}
 .quote__by {
   margin-top: 0.4rem;
   font-size: var(--fs-s);
@@ -1432,6 +1459,44 @@ p {
   min-height: 340px;
   box-shadow: var(--shadow);
   background: var(--sand);
+}
+.map__consent {
+  height: 100%;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.75rem;
+  background:
+    radial-gradient(circle at 20% 20%, rgb(244 164 58 / 0.18), transparent 55%),
+    var(--slate);
+  color: var(--cream);
+}
+.map__consent-title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.7rem;
+  color: var(--cream);
+}
+.map__consent p {
+  max-width: 42ch;
+  font-size: var(--fs-s);
+  color: rgb(255 248 238 / 0.82);
+}
+.map__consent a:not(.btn) {
+  color: var(--orange);
+}
+.map__consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.map__consent .btn--line {
+  background: transparent;
+  color: var(--cream);
+  border-color: rgb(255 248 238 / 0.45);
 }
 .map iframe {
   width: 100%;

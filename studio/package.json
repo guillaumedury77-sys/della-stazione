@@ -9,7 +9,8 @@
     "build": "sanity build",
     "deploy": "sanity deploy",
     "import-carte": "sanity exec scripts/importer-carte.ts --with-user-token",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "correctifs": "sanity exec scripts/correctifs.ts --with-user-token"
   },
   "dependencies": {
     "@sanity/icons": "^5.4.1",

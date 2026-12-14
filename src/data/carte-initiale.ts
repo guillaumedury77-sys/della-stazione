@@ -309,7 +309,7 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     toppings: ["emmental", "oignons", "poivrons", "champignonsCourt", "courgettes", "mozzarellaFrais"],
   },
 
-  // ——— Mini (recettes du grand format, en petit)
+  // ——— Mini : la carte donne le goût de chaque mini (Emmental, Champignons, Jambon, Chèvre miel)
   {
     slug: "mini-emmental",
     tip: "Pour les petites faims et les enfants.",
@@ -317,7 +317,7 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     category: "mini",
     price: 5.5,
     priceWithCan: 6.5,
-    toppings: [],
+    toppings: ["emmental"],
   },
   {
     slug: "mini-champignons",
@@ -326,7 +326,7 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     category: "mini",
     price: 6,
     priceWithCan: 7,
-    toppings: [],
+    toppings: ["champignons"],
   },
   {
     slug: "mini-jambon",
@@ -335,7 +335,7 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     category: "mini",
     price: 6,
     priceWithCan: 7,
-    toppings: [],
+    toppings: ["jambon"],
   },
   {
     slug: "mini-chevre-miel",
@@ -344,7 +344,7 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     category: "mini",
     price: 6.5,
     priceWithCan: 7.5,
-    toppings: [],
+    toppings: ["chevre", "miel"],
   },
 
   // ——— Nutella

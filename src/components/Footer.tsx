@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatTime, fullAddress, openingGroups, site } from "@/data/site";
+import { formatSlots, fullAddress, openingGroups, site } from "@/data/site";
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -19,7 +19,7 @@ export function Footer() {
             <ul>
               {openingGroups().map((g) => (
                 <li key={g.label}>
-                  {g.label} : {g.slot ? `${formatTime(g.slot.opens)} – ${formatTime(g.slot.closes)}` : "fermé"}
+                  {g.label} : {g.slots.length ? formatSlots(g.slots) : "fermé"}
                 </li>
               ))}
             </ul>
@@ -43,7 +43,7 @@ export function Footer() {
                 </li>
               )}
               <li>
-                <Link href="/mentions-legales/">Mentions légales</Link>
+                <Link href="/mentions-legales/">Mentions légales et confidentialité</Link>
               </li>
             </ul>
           </div>

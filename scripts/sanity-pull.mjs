@@ -165,7 +165,17 @@ async function shape(r) {
       horaires: {
         message: h.message ?? "",
         ...Object.fromEntries(
-          JOURS.map((j) => [j, { ferme: Boolean(h[j]?.ferme), ouverture: h[j]?.ouverture, fermeture: h[j]?.fermeture }]),
+          JOURS.map((j) => [
+            j,
+            {
+              ferme: Boolean(h[j]?.ferme),
+              ouverture: h[j]?.ouverture,
+              fermeture: h[j]?.fermeture,
+              deuxServices: Boolean(h[j]?.deuxServices),
+              ouverture2: h[j]?.ouverture2,
+              fermeture2: h[j]?.fermeture2,
+            },
+          ]),
         ),
       },
     }),

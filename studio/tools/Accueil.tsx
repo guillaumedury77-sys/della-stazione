@@ -1,15 +1,16 @@
-import {Box, Button, Card, Container, Flex, Grid, Stack, Text} from '@sanity/ui'
-import {useEffect, useState, type ReactNode} from 'react'
+import {AddIcon} from '@sanity/icons/Add'
+import {ChevronRightIcon} from '@sanity/icons/ChevronRight'
+import {LaunchIcon} from '@sanity/icons/Launch'
+import {WarningOutlineIcon} from '@sanity/icons/WarningOutline'
+import {Box, Button, Card, Container, Flex, Stack, Text} from '@sanity/ui'
+import {useEffect, useState, type ComponentType, type ReactNode} from 'react'
 import {useClient} from 'sanity'
 import {useRouter} from 'sanity/router'
+import {JOURS} from '../schemas/listes'
+import {AvisIcon, BoissonIcon, DessertIcon, HorairesIcon, InfosIcon, OffresIcon, PizzaIcon} from './icones'
 
-const SITE_URL = process.env.SANITY_STUDIO_SITE_URL || ''
-
-interface Brouillon {
-  _id: string
-  _type: string
-  titre?: string
-}
+const SITE_URL = process.env.SANITY_STUDIO_SITE_URL || 'https://www.dellastazione-marseille.fr'
+const API = {apiVersion: '2025-02-19'}
 
 const NOMS: Record<string, string> = {
   pizza: 'Pizza',
@@ -21,203 +22,276 @@ const NOMS: Record<string, string> = {
   avis: 'Avis Google',
 }
 
-/** Grande tuile cliquable de l'accueil. */
-function Tuile(props: {emoji: string; titre: string; texte: string; onClick: () => void; principale?: boolean}) {
+interface Brouillon {
+  _id: string
+  _type: string
+  titre?: string
+}
+
+type Creneau =
+  | {ferme?: boolean; ouverture?: string; fermeture?: string; deuxServices?: boolean; ouverture2?: string; fermeture2?: string}
+  | undefined
+interface Resume {
+  pizzas: number
+  desserts: number
+  boissons: number
+  phone?: string
+  promo?: string
+  formules?: number
+  note?: string
+  nombre?: number
+  horaires?: Record<string, Creneau>
+}
+
+const enLigne = (type: string) => `count(*[_type == "${type}" && available != false && !(_id in path("drafts.**"))])`
+const RESUME = `{
+  "pizzas": ${enLigne('pizza')},
+  "desserts": ${enLigne('dessert')},
+  "boissons": ${enLigne('boisson')},
+  "phone": *[_id == "infos"][0].phone,
+  "promo": *[_id == "offres"][0].promo,
+  "formules": count(*[_id == "offres"][0].formules),
+  "note": *[_id == "avis"][0].note,
+  "nombre": *[_id == "avis"][0].nombre,
+  "horaires": *[_id == "horaires"][0]
+}`
+
+/** "16:30" -> "16h30", "23:00" -> "23h" */
+const heure = (t?: string) => {
+  if (!t) return '?'
+  const [h, m] = t.split(':')
+  return Number(h) >= 24 ? 'minuit' : m === '00' ? `${Number(h)}h` : `${Number(h)}h${m}`
+}
+
+/** Résumé d'une ligne : « Lun–jeu 16h30–22h30 · Ven–dim 16h30–23h » */
+function resumeHoraires(h?: Record<string, Creneau>) {
+  if (!h) return ''
+  const cle = (j: string) => {
+    const c = h[j]
+    if (c?.ferme) return 'fermé'
+    const midi = `${heure(c?.ouverture)}–${heure(c?.fermeture)}`
+    return c?.deuxServices ? `${midi} et ${heure(c?.ouverture2)}–${heure(c?.fermeture2)}` : midi
+  }
+  const groupes: string[][] = []
+  for (const j of JOURS) {
+    const dernier = groupes.at(-1)
+    if (dernier && cle(dernier[0]!) === cle(j)) dernier.push(j)
+    else groupes.push([j])
+  }
+  const court = (j: string) => j.slice(0, 3)
+  return groupes
+    .map((g) => {
+      const jours = g.length === 1 ? court(g[0]!) : `${court(g[0]!)}–${court(g.at(-1)!)}`
+      return `${jours.charAt(0).toUpperCase()}${jours.slice(1)} ${cle(g[0]!)}`
+    })
+    .join(' · ')
+}
+
+/** Une ligne cliquable d'une liste. */
+function Ligne(props: {icon: ComponentType; titre: string; detail?: string; valeur?: string; onClick: () => void}) {
+  const Icon = props.icon
   return (
-    <Card
+    <Box
+      as="div"
       role="button"
       tabIndex={0}
+      className="ligne"
       onClick={props.onClick}
-      onKeyDown={(e) => {
+      onKeyDown={(e: React.KeyboardEvent) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           props.onClick()
         }
       }}
-      className="tuile"
-      padding={props.principale ? 5 : 4}
-      radius={4}
-      border
-      tone={props.principale ? 'primary' : 'default'}
-      style={{cursor: 'pointer'}}
+      paddingX={4}
+      paddingY={3}
     >
       <Flex align="center" gap={4}>
-        <Card
-          radius={3}
-          tone={props.principale ? 'default' : 'transparent'}
-          style={{width: 52, height: 52, flex: 'none', display: 'grid', placeItems: 'center', fontSize: 28}}
-        >
-          <span aria-hidden="true">{props.emoji}</span>
-        </Card>
-        <Stack gap={2}>
-          <Text size={props.principale ? 3 : 2} weight="semibold">
+        <Text size={3} muted>
+          <Icon />
+        </Text>
+        <Stack gap={2} flex={1} style={{minWidth: 0}}>
+          <Text size={2} weight="medium">
             {props.titre}
           </Text>
-          <Text size={1} muted>
-            {props.texte}
-          </Text>
+          {props.detail && (
+            <Text size={1} muted textOverflow="ellipsis">
+              {props.detail}
+            </Text>
+          )}
         </Stack>
-      </Flex>
-    </Card>
-  )
-}
-
-function Etape({n, children}: {n: number; children: ReactNode}) {
-  return (
-    <Flex gap={3} align="flex-start">
-      <Card radius={6} tone="primary" style={{width: 28, height: 28, flex: 'none', display: 'grid', placeItems: 'center'}}>
-        <Text size={1} weight="bold">
-          {n}
+        {props.valeur && (
+          <span className="ligne__valeur">
+            <Text size={1} muted>
+              {props.valeur}
+            </Text>
+          </span>
+        )}
+        <Text size={2} muted>
+          <ChevronRightIcon />
         </Text>
-      </Card>
-      <Box flex={1} paddingTop={1}>
-        <Text size={2}>{children}</Text>
-      </Box>
-    </Flex>
+      </Flex>
+    </Box>
   )
 }
 
-/** Monogramme « DS » du site, dans son carré doré. */
-function Logo() {
+function Section({titre, children}: {titre: string; children: ReactNode}) {
   return (
-    <svg viewBox="0 0 500 500" width="56" height="56" aria-hidden="true" style={{flex: 'none', borderRadius: 8}}>
-      <rect width="500" height="500" fill="#e8c88c" />
-      <g fill="none" stroke="#22323e" strokeWidth="44" strokeLinejoin="round" strokeLinecap="round">
-        <path d="M128 96 H282 C368 96 404 142 404 202 C404 262 368 308 282 308 H128 Z" />
-        <path d="M360 258 C344 232 302 224 262 226 C212 229 184 244 186 266 C188 290 220 298 266 306 C324 316 356 330 354 362 C352 394 310 410 254 410 C210 410 174 400 156 382" />
-      </g>
-    </svg>
+    <Stack gap={3}>
+      <Text size={1} weight="semibold" muted>
+        {titre}
+      </Text>
+      <Card radius={3} border overflow="hidden" className="liste">
+        {children}
+      </Card>
+    </Stack>
   )
 }
 
 const STYLE = `
-  .entete { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 20px 22px; border-radius: 14px;
-    background: #2F4352; color: #FFF8EE; }
-  .entete h1 { margin: 0; font-size: 22px; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
-  .entete p { margin: 2px 0 0; font-size: 14px; color: #F4A43A; font-weight: 600; }
-  .entete ul { display: flex; gap: 8px; margin: 0 0 0 auto; padding: 0; list-style: none; flex-wrap: wrap; }
-  .entete li { padding: 6px 12px; border-radius: 999px; background: rgba(255, 248, 238, 0.1); font-size: 13px; }
-  .entete strong { font-weight: 800; }
-  .tuile { transition: box-shadow 120ms ease, transform 120ms ease; }
-  .tuile:hover { box-shadow: 0 4px 14px rgba(47, 67, 82, 0.14); transform: translateY(-1px); }
-  .tuile:focus-visible { outline: 3px solid #F4A43A; outline-offset: 2px; }
+  .entete, .btn { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  .entete { padding: 22px 24px; border-radius: 12px; background: #2F4352; color: #FFF8EE; }
+  .entete h1 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+  .entete p { margin: 4px 0 0; font-size: 13px; color: rgba(255, 248, 238, 0.72); }
+  .entete__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 8px;
+    font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
+  .btn svg { font-size: 20px; }
+  .btn--orange { background: #F4A43A; color: #22323e; }
+  .btn--orange:hover { background: #f7b45a; }
+  .btn--clair { background: transparent; color: #FFF8EE; border-color: rgba(255, 248, 238, 0.35); }
+  .btn--clair:hover { background: rgba(255, 248, 238, 0.08); }
+  .btn:focus-visible, .ligne:focus-visible { outline: 2px solid #F4A43A; outline-offset: 2px; }
+  .liste > .ligne + .ligne { border-top: 1px solid var(--card-border-color); }
+  .ligne { cursor: pointer; transition: background-color 100ms ease; }
+  .ligne:hover { background: var(--card-muted-bg-color, rgba(0, 0, 0, 0.03)); }
+  .colonnes { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; align-items: start; }
+  @media (max-width: 900px) { .colonnes { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) { .ligne__valeur { display: none; } }
 `
 
 export function Accueil() {
   const router = useRouter()
-  const client = useClient({apiVersion: '2025-02-19'})
-  const [brouillons, setBrouillons] = useState<Brouillon[] | null>(null)
-  const [compte, setCompte] = useState<{pizzas: number; desserts: number; boissons: number} | null>(null)
+  const client = useClient(API)
+  const [brouillons, setBrouillons] = useState<Brouillon[]>([])
+  const [resume, setResume] = useState<Resume | null>(null)
 
-  // Ce qui est actuellement en ligne sur le site.
   useEffect(() => {
-    const enLigne = (type: string) => `count(*[_type == "${type}" && available != false && !(_id in path("drafts.**"))])`
-    client
-      .fetch(`{"pizzas": ${enLigne('pizza')}, "desserts": ${enLigne('dessert')}, "boissons": ${enLigne('boisson')}}`)
-      .then(setCompte)
-      .catch(() => setCompte(null))
-  }, [client])
-
-  // Modifications enregistrées mais pas encore publiées : l'oubli le plus fréquent.
-  useEffect(() => {
-    const query = `*[_id in path("drafts.**") && _type in $types] | order(_updatedAt desc)[0...20]{_id, _type, "titre": name}`
+    const qBrouillons = `*[_id in path("drafts.**") && _type in $types] | order(_updatedAt desc)[0...20]{_id, _type, "titre": name}`
     const types = Object.keys(NOMS)
-    const charger = () =>
-      client
-        .fetch<Brouillon[]>(query, {types})
-        .then(setBrouillons)
-        .catch(() => setBrouillons([]))
+    const charger = () => {
+      client.fetch<Brouillon[]>(qBrouillons, {types}).then(setBrouillons, () => setBrouillons([]))
+      client.fetch<Resume>(RESUME).then(setResume, () => setResume(null))
+    }
     charger()
-    const sub = client.listen(query, {types}, {visibility: 'query'}).subscribe(() => charger())
+    const sub = client.listen(`*[_type in $types]`, {types}, {visibility: 'query'}).subscribe(() => charger())
     return () => sub.unsubscribe()
   }, [client])
 
   const ouvrir = (chemin: string) => router.navigateUrl({path: `/modifier/${chemin}`})
-  const modifierDoc = (id: string, type: string) =>
-    router.navigateIntent('edit', {id: id.replace(/^drafts\./, ''), type})
+  const ajouterPizza = () => router.navigateIntent('create', {type: 'pizza'})
+  const modifierDoc = (id: string, type: string) => router.navigateIntent('edit', {id: id.replace(/^drafts\./, ''), type})
+  const n = (x: number | undefined, mot: string) => (x === undefined ? undefined : `${x} ${mot}`)
 
   return (
-    <Container width={2} padding={4} paddingY={5} style={{boxSizing: 'border-box'}}>
+    <Container width={3} padding={4} paddingY={5} style={{boxSizing: 'border-box'}}>
       <style>{STYLE}</style>
       <Stack gap={5}>
-        <div className="entete">
-          <Logo />
+        <Flex className="entete" align="center" justify="space-between" gap={4} wrap="wrap">
           <div>
-            <h1>Della Stazione</h1>
-            <p>Espace gérant</p>
+            <h1>Pizzeria Della Stazione</h1>
+            <p>
+              Espace gérant
+              {resume && ` · ${resume.pizzas} pizzas, ${resume.desserts} desserts et ${resume.boissons} boissons en ligne`}
+            </p>
           </div>
-          {compte && (
-            <ul>
-              <li>
-                <strong>{compte.pizzas}</strong> pizzas
-              </li>
-              <li>
-                <strong>{compte.desserts}</strong> desserts
-              </li>
-              <li>
-                <strong>{compte.boissons}</strong> boissons
-              </li>
-            </ul>
-          )}
-        </div>
+          <div className="entete__actions">
+            <button type="button" className="btn btn--orange" onClick={ajouterPizza}>
+              <AddIcon /> Ajouter une pizza
+            </button>
+            {SITE_URL && (
+              <a className="btn btn--clair" href={SITE_URL} target="_blank" rel="noopener noreferrer">
+                Voir le site <LaunchIcon />
+              </a>
+            )}
+          </div>
+        </Flex>
 
-        {brouillons && brouillons.length > 0 && (
-          <Card padding={4} radius={4} tone="caution" border>
-            <Stack gap={3}>
-              <Text size={2} weight="semibold">
-                ⚠️ {brouillons.length === 1 ? '1 modification n’est' : `${brouillons.length} modifications ne sont`} pas
-                encore en ligne
+        {brouillons.length > 0 && (
+          <Card padding={4} radius={3} tone="caution" border>
+            <Flex gap={3} align="flex-start">
+              <Text size={2}>
+                <WarningOutlineIcon />
               </Text>
-              <Text size={1}>
-                {brouillons.length === 1 ? 'Ouvrez-la' : 'Ouvrez-les une par une'} et cliquez sur le bouton vert « Publier » en bas à droite.
-              </Text>
-              <Flex gap={2} wrap="wrap">
-                {brouillons.map((b) => (
-                  <Button
-                    key={b._id}
-                    mode="ghost"
-                    text={b.titre ? `${NOMS[b._type]} : ${b.titre}` : NOMS[b._type]}
-                    onClick={() => modifierDoc(b._id, b._type)}
-                  />
-                ))}
-              </Flex>
-            </Stack>
+              <Stack gap={3} flex={1}>
+                <Text size={2} weight="semibold">
+                  {brouillons.length === 1
+                    ? '1 modification n’est pas encore en ligne'
+                    : `${brouillons.length} modifications ne sont pas encore en ligne`}
+                </Text>
+                <Text size={1}>
+                  {brouillons.length === 1 ? 'Ouvrez-la' : 'Ouvrez chacune'} et cliquez sur « Publier », en bas à droite.
+                </Text>
+                <Flex gap={2} wrap="wrap">
+                  {brouillons.map((b) => (
+                    <Button
+                      key={b._id}
+                      mode="ghost"
+                      fontSize={1}
+                      text={b.titre ? `${NOMS[b._type]} : ${b.titre}` : NOMS[b._type]}
+                      onClick={() => modifierDoc(b._id, b._type)}
+                    />
+                  ))}
+                </Flex>
+              </Stack>
+            </Flex>
           </Card>
         )}
 
-        <Tuile
-          principale
-          emoji="➕"
-          titre="Ajouter une pizza"
-          texte="Nom, prix, photo, ingrédients : tout se remplit sur une seule page."
-          onClick={() => router.navigateIntent('create', {type: 'pizza'})}
-        />
+        <div className="colonnes">
+          <Stack gap={5}>
+            <Section titre="La carte">
+              <Ligne icon={PizzaIcon} titre="Pizzas" detail="Prix, photos, ingrédients, ordre d’affichage" valeur={n(resume?.pizzas, 'en ligne')} onClick={() => ouvrir('pizzas')} />
+              <Ligne icon={DessertIcon} titre="Desserts" valeur={n(resume?.desserts, 'en ligne')} onClick={() => ouvrir('desserts')} />
+              <Ligne icon={BoissonIcon} titre="Boissons" valeur={n(resume?.boissons, 'en ligne')} onClick={() => ouvrir('boissons')} />
+            </Section>
 
-        <Grid gridTemplateColumns={[1, 1, 2]} gap={3}>
-          <Tuile emoji="🍕" titre="Modifier ou retirer une pizza" texte="Prix, photo, ingrédients, ordre d’affichage." onClick={() => ouvrir('pizzas')} />
-          <Tuile emoji="🕐" titre="Horaires" texte="Heures d’ouverture et fermetures exceptionnelles." onClick={() => ouvrir('horaires')} />
-          <Tuile emoji="🏷️" titre="Offres et bandeau" texte="Formules, livraison gratuite, bandeau orange du haut." onClick={() => ouvrir('offres')} />
-          <Tuile emoji="📞" titre="Téléphone et adresse" texte="Numéro, adresse, slogan, Instagram." onClick={() => ouvrir('infos')} />
-          <Tuile emoji="🍰" titre="Desserts" texte="Ajouter, modifier ou retirer un dessert." onClick={() => ouvrir('desserts')} />
-          <Tuile emoji="🥤" titre="Boissons" texte="Ajouter, modifier ou retirer une boisson." onClick={() => ouvrir('boissons')} />
-          <Tuile emoji="⭐" titre="Avis Google" texte="Les avis mis en avant. La note se met à jour toute seule." onClick={() => ouvrir('avis')} />
-          {SITE_URL && (
-            <Tuile emoji="🌐" titre="Voir le site" texte="Ouvre le site dans un nouvel onglet." onClick={() => window.open(SITE_URL, '_blank', 'noopener')} />
-          )}
-        </Grid>
-
-        <Card padding={4} radius={4} border>
-          <Stack gap={4}>
-            <Text size={2} weight="semibold">
-              Comment ça marche ?
-            </Text>
-            <Etape n={1}>Choisissez ce que vous voulez changer, puis modifiez les cases. Tout s’enregistre automatiquement.</Etape>
-            <Etape n={2}>
-              Quand c’est prêt, cliquez sur le bouton vert <strong>« Publier »</strong> en bas à droite.
-            </Etape>
-            <Etape n={3}>Le site se met à jour tout seul en 1 à 2 minutes.</Etape>
+            <Section titre="Le restaurant">
+              <Ligne icon={HorairesIcon} titre="Horaires" detail={resumeHoraires(resume?.horaires) || 'Heures d’ouverture et fermetures exceptionnelles'} onClick={() => ouvrir('horaires')} />
+              <Ligne icon={OffresIcon} titre="Offres et bandeau" detail={resume?.promo || 'Formules, livraison gratuite, bandeau du haut'} valeur={n(resume?.formules, 'formules')} onClick={() => ouvrir('offres')} />
+              <Ligne icon={InfosIcon} titre="Téléphone et adresse" detail="Numéro, adresse, slogan, Instagram" valeur={resume?.phone} onClick={() => ouvrir('infos')} />
+              <Ligne
+                icon={AvisIcon}
+                titre="Avis Google"
+                detail="Avis mis en avant. La note se met à jour chaque nuit."
+                valeur={resume?.note ? `${resume.note} · ${resume.nombre ?? '?'} avis` : undefined}
+                onClick={() => ouvrir('avis')}
+              />
+            </Section>
           </Stack>
-        </Card>
+
+          <Card padding={4} radius={3} tone="transparent" border style={{alignSelf: 'start'}}>
+            <Stack gap={4}>
+              <Text size={1} weight="semibold">
+                Mettre le site à jour
+              </Text>
+              {[
+                'Ouvrez ce que vous voulez changer. Chaque saisie est enregistrée automatiquement.',
+                'Cliquez sur « Publier », en bas à droite de la page.',
+                'Le site est à jour 1 à 2 minutes plus tard.',
+              ].map((t, i) => (
+                <Flex key={t} gap={3}>
+                  <Text size={1} weight="semibold" muted style={{width: 14, flex: 'none'}}>
+                    {i + 1}.
+                  </Text>
+                  <Text size={1} muted>
+                    {t}
+                  </Text>
+                </Flex>
+              ))}
+            </Stack>
+          </Card>
+        </div>
       </Stack>
     </Container>
   )

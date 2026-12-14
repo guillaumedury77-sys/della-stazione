@@ -17,6 +17,10 @@ export interface Creneau {
   ouverture?: string;
   /** "HH:MM", "24:00" = minuit */
   fermeture?: string;
+  /** Deuxième service le même jour (ex. midi puis soir). */
+  deuxServices?: boolean;
+  ouverture2?: string;
+  fermeture2?: string;
 }
 
 export type Horaires = Record<Day, Creneau> & { message: string };

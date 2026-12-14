@@ -23,7 +23,7 @@ const theme = buildLegacyTheme({
 export default defineConfig({
   name: 'della-stazione',
   title: 'Della Stazione, admin',
-  projectId: process.env.SANITY_STUDIO_PROJECT_ID || 'a-remplacer',
+  projectId: process.env.SANITY_STUDIO_PROJECT_ID || '8zkl54o8',
   dataset: process.env.SANITY_STUDIO_DATASET || 'production',
   theme,
 

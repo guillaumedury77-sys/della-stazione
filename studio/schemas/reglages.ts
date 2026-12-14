@@ -18,21 +18,30 @@ const HEURES = Array.from({length: (24 - 6) * 4 + 1}, (_, i) => {
   return {title, value}
 })
 
+type Jour = {ferme?: boolean; ouverture?: string; fermeture?: string; deuxServices?: boolean; ouverture2?: string}
+const heureRequise = (v: unknown, besoin: boolean) => (!besoin || v ? true : 'Choisissez une heure.')
+
 export const creneau = defineType({
   name: 'creneau',
   title: 'Horaires du jour',
   type: 'object',
-  options: {columns: 3},
+  options: {columns: 2},
   fields: [
     defineField({name: 'ferme', title: 'Fermé ce jour-là', type: 'boolean', initialValue: false}),
+    defineField({
+      name: 'deuxServices',
+      title: 'Midi et soir (fermé entre les deux)',
+      type: 'boolean',
+      initialValue: false,
+      hidden: ({parent}) => Boolean(parent?.ferme),
+    }),
     defineField({
       name: 'ouverture',
       title: 'Ouverture',
       type: 'string',
       options: {list: HEURES},
       hidden: ({parent}) => Boolean(parent?.ferme),
-      validation: (r) =>
-        r.custom((v, ctx) => ((ctx.parent as {ferme?: boolean})?.ferme || v ? true : 'Choisissez une heure.')),
+      validation: (r) => r.custom((v, ctx) => heureRequise(v, !(ctx.parent as Jour)?.ferme)),
     }),
     defineField({
       name: 'fermeture',
@@ -42,10 +51,38 @@ export const creneau = defineType({
       hidden: ({parent}) => Boolean(parent?.ferme),
       validation: (r) =>
         r.custom((v, ctx) => {
-          const p = ctx.parent as {ferme?: boolean; ouverture?: string}
+          const p = ctx.parent as Jour
           if (p?.ferme) return true
           if (!v) return 'Choisissez une heure.'
           return p?.ouverture && v <= p.ouverture ? 'La fermeture doit être après l’ouverture.' : true
+        }),
+    }),
+    defineField({
+      name: 'ouverture2',
+      title: 'Réouverture le soir',
+      type: 'string',
+      options: {list: HEURES},
+      hidden: ({parent}) => Boolean(parent?.ferme) || !parent?.deuxServices,
+      validation: (r) =>
+        r.custom((v, ctx) => {
+          const p = ctx.parent as Jour & {fermeture?: string}
+          if (p?.ferme || !p?.deuxServices) return true
+          if (!v) return 'Choisissez une heure.'
+          return p.fermeture && v <= p.fermeture ? 'La réouverture doit être après la fermeture du midi.' : true
+        }),
+    }),
+    defineField({
+      name: 'fermeture2',
+      title: 'Fermeture le soir',
+      type: 'string',
+      options: {list: HEURES},
+      hidden: ({parent}) => Boolean(parent?.ferme) || !parent?.deuxServices,
+      validation: (r) =>
+        r.custom((v, ctx) => {
+          const p = ctx.parent as Jour
+          if (p?.ferme || !p?.deuxServices) return true
+          if (!v) return 'Choisissez une heure.'
+          return p.ouverture2 && v <= p.ouverture2 ? 'La fermeture doit être après la réouverture.' : true
         }),
     }),
   ],

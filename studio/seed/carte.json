@@ -672,9 +672,11 @@
       "tip": "Pour les petites faims et les enfants.",
       "price": 5.5,
       "priceWithCan": 6.5,
-      "toppings": [],
+      "toppings": [
+        "emmental"
+      ],
       "afterBake": [],
-      "vegetarian": false,
+      "vegetarian": true,
       "spicy": false,
       "photo": "pexels:5993865",
       "cutout": false
@@ -686,9 +688,11 @@
       "tip": "Pour les petites faims et les enfants.",
       "price": 6,
       "priceWithCan": 7,
-      "toppings": [],
+      "toppings": [
+        "champignons de Paris"
+      ],
       "afterBake": [],
-      "vegetarian": false,
+      "vegetarian": true,
       "spicy": false,
       "photo": "pexels:6147824",
       "cutout": false
@@ -700,7 +704,9 @@
       "tip": "Pour les petites faims et les enfants.",
       "price": 6,
       "priceWithCan": 7,
-      "toppings": [],
+      "toppings": [
+        "jambon"
+      ],
       "afterBake": [],
       "vegetarian": false,
       "spicy": false,
@@ -714,9 +720,12 @@
       "tip": "Pour les petites faims et les amateurs de sucré-salé.",
       "price": 6.5,
       "priceWithCan": 7.5,
-      "toppings": [],
+      "toppings": [
+        "chèvre",
+        "miel"
+      ],
       "afterBake": [],
-      "vegetarian": false,
+      "vegetarian": true,
       "spicy": false,
       "photo": "pexels:8176833",
       "cutout": false

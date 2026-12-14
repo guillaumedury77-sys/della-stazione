@@ -1,23 +1,26 @@
 import Link from "next/link";
 import { Hours } from "@/components/Hours";
 import { CheckIcon, ClockIcon, PhoneIcon, PinIcon, SliceIcon, TruckIcon } from "@/components/Icons";
-import { BoatStack } from "@/components/BoatStack";
+import { FormulePizzas } from "@/components/FormulePizzas";
 import { HeroDoodles } from "@/components/HeroDoodles";
 import { Marquee } from "@/components/Marquee";
+import { MapConsent } from "@/components/MapConsent";
 import { MenuExplorer } from "@/components/MenuExplorer";
 import { Photo } from "@/components/Photo";
 import { BOISSONS, DESSERTS, FORMULES, formatPrice, ingredientLine, PIZZAS, pizzasIn } from "@/data/menu";
 import { OWNER, SITE_PHOTOS } from "@/data/photos";
 import { REVIEWS } from "@/data/reviews";
-import { DAYS, fullAddress, hoursFor, openingGroups, openingHeadline, site } from "@/data/site";
-import { formatTime } from "@/lib/time";
+import { DAYS, formatSlots, fullAddress, openingGroups, openingHeadline, site, slotsFor } from "@/data/site";
 import { jsonLdScript, restaurantJsonLd } from "@/lib/jsonld";
 
+/** Boissons alcoolisées : déclenchent le message sanitaire obligatoire (loi Evin). */
+const ALCOOL = /bi[eè]re|vin\b|ros[eé]|whisky|alcool|pastis|spritz|champagne|cidre/i;
+
 const opening = openingHeadline();
-const openEveryDay = DAYS.every((d) => hoursFor(d));
+const openEveryDay = DAYS.every((d) => slotsFor(d).length > 0);
 const hoursSentence = openingGroups()
   .map((g) =>
-    g.slot ? `${g.label.toLowerCase()} ${formatTime(g.slot.opens)} – ${formatTime(g.slot.closes)}` : `fermé ${g.label.toLowerCase()}`,
+    g.slots.length ? `${g.label.toLowerCase()} ${formatSlots(g.slots)}` : `fermé ${g.label.toLowerCase()}`,
   )
   .join(", ");
 
@@ -155,7 +158,7 @@ export default function Home() {
             <ul className="board__rows">
               {FORMULES.map((f) => (
                 <li key={f.deal} className="board__row">
-                  <BoatStack count={f.qty} />
+                  <FormulePizzas formule={f} />
                   <span className="board__what">
                     <strong>
                       {f.qty} {f.title}
@@ -246,6 +249,10 @@ export default function Home() {
           </div>
         </div>
         <MenuExplorer />
+        <p className="wrap carte__note">
+          Prix en euros, toutes taxes comprises, service compris. La liste des allergènes de chaque pizza est disponible sur
+          demande au restaurant ou par téléphone.
+        </p>
       </section>
 
       {/* ——— Desserts et boissons */}
@@ -276,6 +283,12 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+              {group.title === "Boissons" && group.items.some((d) => ALCOOL.test(d.name)) && (
+                <p className="treats__note">
+                  L&apos;abus d&apos;alcool est dangereux pour la santé, à consommer avec modération. Vente d&apos;alcool
+                  interdite aux mineurs.
+                </p>
+              )}
             </div>
           ))}
         </div>
@@ -309,11 +322,16 @@ export default function Home() {
                 <li key={r.author} className="quote">
                   <blockquote>« {r.text} »</blockquote>
                   <p className="quote__by">
-                    {r.author}, avis Google
+                    {r.author}, avis Google{r.when && ` · ${r.when}`}
                   </p>
                 </li>
               ))}
             </ul>
+            <p className="reviews__note">
+              Extraits d&apos;avis publiés sur Google, recopiés sans modification et choisis par la pizzeria. Ils ne sont
+              pas contrôlés par ce site. La note et le nombre d&apos;avis sont ceux affichés par Google.{" "}
+              <a href="/mentions-legales/#avis">En savoir plus</a>
+            </p>
             <div className="hero__ctas">
               <a className="btn btn--red" href={site.writeReviewUrl} target="_blank" rel="noopener noreferrer">
                 Laisser un avis
@@ -340,7 +358,7 @@ export default function Home() {
             <div className="info" data-reveal>
               <h3>Horaires</h3>
               <Hours
-                days={DAYS.map((d) => ({ day: d, ...hoursFor(d) }))}
+                days={DAYS.map((d) => ({ day: d, slots: slotsFor(d) }))}
                 note={site.openingNote}
               />
             </div>
@@ -368,11 +386,10 @@ export default function Home() {
               </a>
             </div>
             <div className="map" data-reveal style={{ ["--d" as string]: 2 }}>
-              <iframe
+              <MapConsent
                 title="Plan d'accès à la Pizzeria Della Stazione"
-                src="https://www.google.com/maps?q=Pizzeria+Della+Stazione,+37+rue+de+la+Rotonde,+13001+Marseille&z=16&output=embed"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
+                src={`https://www.google.com/maps?q=${encodeURIComponent(`Pizzeria Della Stazione, ${fullAddress}`)}&z=16&output=embed`}
+                directionsUrl={site.directionsUrl}
               />
             </div>
           </div>

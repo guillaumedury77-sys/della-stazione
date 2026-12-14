@@ -20,25 +20,35 @@ export const DAYS: Day[] = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "
 
 const { infos, offres, horaires, avis } = CONTENT;
 
-/** Créneau du jour, ou undefined si la pizzeria est fermée ce jour-là. */
-export function hoursFor(day: Day): { opens: string; closes: string } | undefined {
-  const c = horaires[day];
-  if (!c || c.ferme || !c.ouverture || !c.fermeture) return undefined;
-  return { opens: c.ouverture, closes: c.fermeture };
+export interface Slot {
+  opens: string;
+  closes: string;
 }
+
+/** Créneaux du jour (un ou deux services), vide si la pizzeria est fermée ce jour-là. */
+export function slotsFor(day: Day): Slot[] {
+  const c = horaires[day];
+  if (!c || c.ferme) return [];
+  const slots: Slot[] = [];
+  if (c.ouverture && c.fermeture) slots.push({ opens: c.ouverture, closes: c.fermeture });
+  if (c.deuxServices && c.ouverture2 && c.fermeture2) slots.push({ opens: c.ouverture2, closes: c.fermeture2 });
+  return slots;
+}
+
+/** « 11h30 – 14h30 et 18h – 22h30 » */
+export const formatSlots = (slots: Slot[]): string =>
+  slots.map((s) => `${formatTime(s.opens)} – ${formatTime(s.closes)}`).join(" et ");
 
 /** Jours consécutifs aux horaires identiques, regroupés (« Du lundi au jeudi : 16h30 – 22h30 »). */
 export interface OpeningGroup {
   days: Day[];
   label: string;
-  slot?: { opens: string; closes: string };
+  /** Vide : fermé. */
+  slots: Slot[];
 }
 
 export function openingGroups(): OpeningGroup[] {
-  const key = (d: Day) => {
-    const s = hoursFor(d);
-    return s ? `${s.opens}-${s.closes}` : "ferme";
-  };
+  const key = (d: Day) => slotsFor(d).map((s) => `${s.opens}-${s.closes}`).join("|") || "ferme";
   const groups: Day[][] = [];
   for (const d of DAYS) {
     const last = groups.at(-1);
@@ -51,14 +61,13 @@ export function openingGroups(): OpeningGroup[] {
     const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
     const label =
       days.length === 1 ? cap(first) : days.length === 2 ? `${cap(first)} et ${lastDay}` : `Du ${first} au ${lastDay}`;
-    const slot = hoursFor(first);
-    return { days, label, ...(slot && { slot }) };
+    return { days, label, slots: slotsFor(first) };
   });
 }
 
 /** Résumé court des horaires, pour l'accueil et le bandeau défilant. */
 export function openingHeadline(): { chip: string; marquee: string; sentence: string } {
-  const open = DAYS.map(hoursFor).filter((s): s is NonNullable<typeof s> => Boolean(s));
+  const open = DAYS.map((d) => slotsFor(d)[0]).filter((s): s is Slot => Boolean(s));
   const sameOpening = open.length > 0 && open.every((s) => s.opens === open[0]!.opens);
   const from = sameOpening ? formatTime(open[0]!.opens) : "";
   if (open.length === 7 && sameOpening)
@@ -74,9 +83,9 @@ const toIntl = (phone: string) => {
 };
 
 /** Créneaux pour les données structurées Google (jours aux horaires identiques regroupés). */
-const OPENING: OpeningSlot[] = openingGroups()
-  .filter((g) => g.slot)
-  .map((g) => ({ days: g.days, opens: g.slot!.opens, closes: g.slot!.closes }));
+const OPENING: OpeningSlot[] = openingGroups().flatMap((g) =>
+  g.slots.map((s) => ({ days: g.days, opens: s.opens, closes: s.closes })),
+);
 
 export const site = {
   name: "Pizzeria Della Stazione",

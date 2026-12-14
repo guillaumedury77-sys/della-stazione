@@ -6,8 +6,8 @@ import { formatTime, toMinutes } from "@/lib/time";
 
 export interface DayHours {
   day: Day;
-  opens?: string;
-  closes?: string;
+  /** Un ou deux services ; vide si fermé. */
+  slots: { opens: string; closes: string }[];
 }
 
 const ORDER: Day[] = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
@@ -34,23 +34,24 @@ export function Hours({ days, note }: { days: DayHours[]; note?: string }) {
     return () => window.clearInterval(t);
   }, []);
 
-  const slotOf = (d: Day) => {
-    const h = days.find((x) => x.day === d);
-    return h?.opens && h.closes ? { opens: h.opens, closes: h.closes } : undefined;
-  };
+  const slotsOf = (d: Day) => days.find((x) => x.day === d)?.slots ?? [];
+  const fmt = (slots: { opens: string; closes: string }[]) =>
+    slots.map((s) => `${formatTime(s.opens)} – ${formatTime(s.closes)}`).join(" et ");
 
   let status: { open: boolean; text: string } | null = null;
   if (now) {
-    const slot = slotOf(now.day);
-    if (slot && now.minutes >= toMinutes(slot.opens) && now.minutes < toMinutes(slot.closes)) {
-      status = { open: true, text: `Ouvert, jusqu'à ${formatTime(slot.closes)}` };
-    } else if (slot && now.minutes < toMinutes(slot.opens)) {
-      status = { open: false, text: `Fermé, ouvre à ${formatTime(slot.opens)}` };
+    const today = slotsOf(now.day);
+    const current = today.find((s) => now.minutes >= toMinutes(s.opens) && now.minutes < toMinutes(s.closes));
+    const laterToday = today.find((s) => now.minutes < toMinutes(s.opens));
+    if (current) {
+      status = { open: true, text: `Ouvert, jusqu'à ${formatTime(current.closes)}` };
+    } else if (laterToday) {
+      status = { open: false, text: `Fermé, ouvre à ${formatTime(laterToday.opens)}` };
     } else {
       // Prochain jour d'ouverture dans la semaine.
       const i = ORDER.indexOf(now.day);
-      const next = [1, 2, 3, 4, 5, 6, 7].map((k) => ORDER[(i + k) % 7]!).find((d) => slotOf(d));
-      const nextSlot = next && slotOf(next);
+      const next = [1, 2, 3, 4, 5, 6, 7].map((k) => ORDER[(i + k) % 7]!).find((d) => slotsOf(d).length > 0);
+      const nextSlot = next && slotsOf(next)[0];
       status = {
         open: false,
         text: nextSlot
@@ -74,11 +75,11 @@ export function Hours({ days, note }: { days: DayHours[]; note?: string }) {
         <caption className="sr-only">Horaires d&apos;ouverture</caption>
         <tbody>
           {days.map(({ day }) => {
-            const slot = slotOf(day);
+            const slots = slotsOf(day);
             return (
               <tr key={day} data-today={now?.day === day ? "true" : undefined}>
                 <th scope="row">{day}</th>
-                <td>{slot ? `${formatTime(slot.opens)} – ${formatTime(slot.closes)}` : "Fermé"}</td>
+                <td>{slots.length ? fmt(slots) : "Fermé"}</td>
               </tr>
             );
           })}
