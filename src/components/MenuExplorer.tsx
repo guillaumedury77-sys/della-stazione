@@ -5,13 +5,16 @@ import { CATEGORIES, isVegetarian, pizzasIn } from "@/data/menu";
 import { LeafIcon } from "./Icons";
 import { PizzaCard } from "./PizzaCard";
 
+/** Familles qui ont au moins une recette en ligne (une famille vide dans l'admin n'apparaît pas). */
+const FAMILLES = CATEGORIES.filter((c) => pizzasIn(c.id).length > 0);
+
 /** Carte complète : onglets collants par famille, filtre végétarien, grille de cartes photo. */
 export function MenuExplorer() {
   const [vegOnly, setVegOnly] = useState(false);
-  const [active, setActive] = useState<string>(CATEGORIES[0]!.id);
+  const [active, setActive] = useState<string>(FAMILLES[0]?.id ?? "");
 
   useEffect(() => {
-    const els = CATEGORIES.map((c) => document.getElementById(c.id)).filter((e): e is HTMLElement => Boolean(e));
+    const els = FAMILLES.map((c) => document.getElementById(c.id)).filter((e): e is HTMLElement => Boolean(e));
     const io = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -30,7 +33,7 @@ export function MenuExplorer() {
       <div className="tabs-bar">
         <div className="wrap tabs-bar__inner">
           <ul className="tabs" aria-label="Familles de la carte">
-            {CATEGORIES.map((c) => (
+            {FAMILLES.map((c) => (
               <li key={c.id}>
                 <a className="tab" href={`#${c.id}`} aria-current={active === c.id ? "true" : undefined}>
                   {c.name}
@@ -51,7 +54,7 @@ export function MenuExplorer() {
       </div>
 
       <div className="wrap">
-        {CATEGORIES.map((cat) => {
+        {FAMILLES.map((cat) => {
           const list = pizzasIn(cat.id).filter((p) => !vegOnly || isVegetarian(p));
           return (
             <section key={cat.id} id={cat.id} className="cat" aria-labelledby={`${cat.id}-t`}>
