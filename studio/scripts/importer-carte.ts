@@ -57,10 +57,19 @@ async function main() {
   docs.push({
     _id: 'offres',
     _type: 'offres',
-    promo: carte.offres.promo,
+    bandeau: carte.offres.bandeau,
     freeDeliveryFrom: carte.offres.freeDeliveryFrom,
-    formules: carte.offres.formules.map((f: object, i: number) => ({_type: 'formule', _key: key(i), ...f})),
+    formules: carte.offres.formules.map(({qty, photos, ...f}: {qty: number; photos?: string[]}, i: number) => ({
+      _type: 'formule',
+      _key: key(i),
+      ...f,
+      ...(qty > 0 && {qty}),
+      ...(photos?.length && {
+        pizzasPhoto: photos.map((slug, j) => ({_type: 'reference', _ref: `pizza-${slug}`, _key: key(j)})),
+      }),
+    })),
   })
+  docs.push({_id: 'apparence', _type: 'apparence', cadreForme: 'rond', cadreEpaisseur: 0})
   docs.push({
     _id: 'horaires',
     _type: 'horaires',

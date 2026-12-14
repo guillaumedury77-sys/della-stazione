@@ -14,10 +14,17 @@
       "2 min à pied de la gare Saint-Charles",
       "Métro M1 et M2, arrêt Saint-Charles"
     ],
-    "instagram": ""
+    "instagram": "",
+    "uberEats": "https://www.ubereats.com/fr/store/pizzeria-della-stazione/kCY2znqkShWlukbpL_nEdg",
+    "deliveroo": "https://deliveroo.fr/fr/menu/marseille/marseille-palais-longchamp/pizzeria-della-stazione-37-rue-de-la-rotonde"
   },
   "offres": {
-    "promo": "Livraison gratuite dès 8 € de commande, et 3 pizzas classiques pour 25 €",
+    "promo": "",
+    "bandeau": [
+      "Livraison gratuite dès 8 € de commande",
+      "3 pizzas classiques pour 25 €",
+      "Formule Panuozzo ou Spécialité : 11,50 € avec boisson et dessert"
+    ],
     "freeDeliveryFrom": 8,
     "formules": [
       {
@@ -25,59 +32,88 @@
         "title": "pizzas classiques",
         "detail": "Anchois ou Emmental",
         "deal": "25 €",
-        "dealDetail": ""
+        "dealDetail": "",
+        "photos": [
+          "anchois"
+        ]
       },
       {
         "qty": 3,
         "title": "pizzas achetées",
-        "detail": "",
+        "detail": "Hors classiques",
         "deal": "1 bouteille offerte",
         "dealDetail": ""
       },
       {
         "qty": 5,
         "title": "pizzas achetées",
-        "detail": "",
+        "detail": "Hors classiques",
         "deal": "2 bouteilles offertes",
-        "dealDetail": "ou 1 bouteille de vin"
+        "dealDetail": "ou 1 bouteille de vin offerte"
+      },
+      {
+        "qty": 0,
+        "title": "Formule Panuozzo ou Spécialité",
+        "detail": "Au choix, avec une boisson 33 cl et un dessert au choix",
+        "deal": "11,50 €",
+        "dealDetail": "",
+        "photos": [
+          "panuozzo-mortadella",
+          "stazione-gold"
+        ]
       }
     ]
   },
   "horaires": {
     "lundi": {
       "ferme": false,
-      "ouverture": "16:30",
-      "fermeture": "22:30"
+      "ouverture": "11:30",
+      "fermeture": "14:30",
+      "deuxServices": true,
+      "ouverture2": "18:00",
+      "fermeture2": "22:30"
     },
     "mardi": {
       "ferme": false,
-      "ouverture": "16:30",
-      "fermeture": "22:30"
+      "ouverture": "11:30",
+      "fermeture": "14:30",
+      "deuxServices": true,
+      "ouverture2": "18:00",
+      "fermeture2": "22:30"
     },
     "mercredi": {
       "ferme": false,
-      "ouverture": "16:30",
-      "fermeture": "22:30"
+      "ouverture": "11:30",
+      "fermeture": "14:30",
+      "deuxServices": true,
+      "ouverture2": "18:00",
+      "fermeture2": "22:30"
     },
     "jeudi": {
       "ferme": false,
-      "ouverture": "16:30",
-      "fermeture": "22:30"
+      "ouverture": "11:30",
+      "fermeture": "14:30",
+      "deuxServices": true,
+      "ouverture2": "18:00",
+      "fermeture2": "22:30"
     },
     "vendredi": {
       "ferme": false,
-      "ouverture": "16:30",
-      "fermeture": "23:00"
+      "ouverture": "11:30",
+      "fermeture": "14:30",
+      "deuxServices": true,
+      "ouverture2": "18:00",
+      "fermeture2": "22:30"
     },
     "samedi": {
       "ferme": false,
-      "ouverture": "16:30",
-      "fermeture": "23:00"
+      "ouverture": "18:00",
+      "fermeture": "22:30"
     },
     "dimanche": {
       "ferme": false,
-      "ouverture": "16:30",
-      "fermeture": "23:00"
+      "ouverture": "18:00",
+      "fermeture": "22:30"
     },
     "message": ""
   },
@@ -136,6 +172,23 @@
       "vegetarian": true,
       "spicy": false,
       "photo": "pexels:6147834",
+      "cutout": false
+    },
+    {
+      "slug": "moitie-moitie",
+      "name": "Moitié-moitié",
+      "category": "classiques",
+      "tip": "Pour ceux qui hésitent entre l'Anchois et l'Emmental.",
+      "price": 10,
+      "toppings": [
+        "anchois",
+        "emmental râpé",
+        "olives"
+      ],
+      "afterBake": [],
+      "vegetarian": false,
+      "spicy": false,
+      "photo": "local:maison-anchois.webp",
       "cutout": false
     },
     {
@@ -325,7 +378,6 @@
       "toppings": [
         "mozzarella",
         "poulet",
-        "oignons",
         "poivrons"
       ],
       "afterBake": [],
@@ -352,6 +404,26 @@
       "vegetarian": true,
       "spicy": false,
       "photo": "pexels:28272163",
+      "cutout": false
+    },
+    {
+      "slug": "provencale",
+      "name": "Provençale",
+      "category": "traditionnelles",
+      "tip": "Pour les amateurs de légumes, sans viande.",
+      "price": 13,
+      "base": "choix",
+      "toppings": [
+        "mozzarella",
+        "pommes de terre",
+        "poivrons",
+        "oignons",
+        "champignons de Paris"
+      ],
+      "afterBake": [],
+      "vegetarian": true,
+      "spicy": false,
+      "photo": "pexels:5640015",
       "cutout": false
     },
     {
@@ -461,7 +533,8 @@
       "toppings": [
         "mozzarella",
         "poulet",
-        "champignons de Paris"
+        "champignons de Paris",
+        "pommes de terre"
       ],
       "afterBake": [],
       "vegetarian": false,
@@ -486,6 +559,26 @@
       "vegetarian": false,
       "spicy": false,
       "photo": "pexels:5903261",
+      "cutout": false
+    },
+    {
+      "slug": "pesto",
+      "name": "Pesto",
+      "category": "speciales",
+      "tip": "Fraîche et parfumée, pour les amateurs de basilic.",
+      "price": 15,
+      "base": "tomate",
+      "toppings": [
+        "mozzarella",
+        "pesto",
+        "poivrons",
+        "tomates cerises",
+        "stracciatella"
+      ],
+      "afterBake": [],
+      "vegetarian": true,
+      "spicy": false,
+      "photo": "pexels:31596394",
       "cutout": false
     },
     {
@@ -572,28 +665,11 @@
       "cutout": false
     },
     {
-      "slug": "stazione-fromage",
-      "name": "Fromage",
-      "category": "stazione",
-      "tip": "La plus simple des spécialités, pour les découvrir.",
-      "price": 8,
-      "base": "creme",
-      "toppings": [
-        "emmental",
-        "jaune d'œuf"
-      ],
-      "afterBake": [],
-      "vegetarian": true,
-      "spicy": false,
-      "photo": "local:stazione-fromage.webp",
-      "cutout": true
-    },
-    {
       "slug": "stazione-classique",
-      "name": "Classique",
+      "name": "Feta",
       "category": "stazione",
       "tip": "Pour ceux qui aiment le petit goût salé de la feta.",
-      "price": 8.5,
+      "price": 9,
       "base": "creme",
       "toppings": [
         "emmental",
@@ -617,6 +693,7 @@
         "emmental",
         "viande hachée",
         "poivrons",
+        "oignons",
         "jaune d'œuf"
       ],
       "afterBake": [],
@@ -646,7 +723,7 @@
     },
     {
       "slug": "stazione-legumes",
-      "name": "Légumes",
+      "name": "Veggie",
       "category": "stazione",
       "tip": "Pour les végétariens et les amateurs de légumes.",
       "price": 9.5,
@@ -657,12 +734,91 @@
         "poivrons",
         "champignons",
         "courgettes",
-        "mozzarella fraîche"
+        "stracciatella"
       ],
       "afterBake": [],
       "vegetarian": true,
       "spicy": false,
       "photo": "local:stazione-legumes.webp",
+      "cutout": true
+    },
+    {
+      "slug": "panuozzo-mortadella",
+      "name": "Mortadella",
+      "category": "panuozzo",
+      "tip": "Le panuozzo à l'italienne, avec mortadella et stracciatella.",
+      "price": 9,
+      "toppings": [
+        "mortadella",
+        "roquette",
+        "tomates cerises",
+        "stracciatella",
+        "huile d'olive",
+        "sauce pesto ou sauce balsamique"
+      ],
+      "afterBake": [],
+      "vegetarian": false,
+      "spicy": false,
+      "photo": "local:detoure-panuozzo.webp",
+      "cutout": true
+    },
+    {
+      "slug": "panuozzo-saumon",
+      "name": "Saumon",
+      "category": "panuozzo",
+      "tip": "Frais et léger, pour les amateurs de saumon.",
+      "price": 9,
+      "toppings": [
+        "saumon",
+        "roquette",
+        "stracciatella",
+        "huile d'olive ou sauce balsamique"
+      ],
+      "afterBake": [],
+      "vegetarian": false,
+      "spicy": false,
+      "photo": "local:detoure-panuozzo.webp",
+      "cutout": true
+    },
+    {
+      "slug": "panuozzo-veggie",
+      "name": "Veggie",
+      "category": "panuozzo",
+      "tip": "Pour les végétariens et les amateurs de légumes.",
+      "price": 9,
+      "base": "artichaut",
+      "toppings": [
+        "roquette",
+        "tomates cerises",
+        "aubergine maison",
+        "courgettes",
+        "huile d'olive",
+        "sauce pesto ou sauce balsamique"
+      ],
+      "afterBake": [],
+      "vegetarian": true,
+      "spicy": false,
+      "photo": "local:detoure-panuozzo.webp",
+      "cutout": true
+    },
+    {
+      "slug": "panuozzo-di-parma",
+      "name": "Di Parma",
+      "category": "panuozzo",
+      "tip": "Pour les amateurs de jambon de Parme.",
+      "price": 9.5,
+      "toppings": [
+        "jambon de Parme",
+        "roquette",
+        "tomates cerises",
+        "copeaux de parmesan",
+        "huile d'olive",
+        "sauce pesto ou sauce balsamique"
+      ],
+      "afterBake": [],
+      "vegetarian": false,
+      "spicy": false,
+      "photo": "local:detoure-panuozzo.webp",
       "cutout": true
     },
     {
@@ -802,6 +958,16 @@
       "name": "Muffin",
       "price": 3.5,
       "photo": "pexels:4792403"
+    },
+    {
+      "name": "Tiramisu",
+      "price": 3.5,
+      "photo": null
+    },
+    {
+      "name": "Panuozzo Nutella",
+      "price": 5,
+      "photo": null
     }
   ],
   "boissons": [

@@ -3,6 +3,7 @@
  */
 import {BottleIcon} from '@sanity/icons/Bottle'
 import {ClockIcon} from '@sanity/icons/Clock'
+import {ColorWheelIcon} from '@sanity/icons/ColorWheel'
 import {HomeIcon} from '@sanity/icons/Home'
 import {IceCreamIcon} from '@sanity/icons/IceCream'
 import {PinIcon} from '@sanity/icons/Pin'
@@ -40,4 +41,5 @@ export const OffresIcon = TagIcon
 export const HorairesIcon = ClockIcon
 export const InfosIcon = PinIcon
 export const AvisIcon = StarIcon
+export const ApparenceIcon = ColorWheelIcon
 export const ListeIcon = ThListIcon

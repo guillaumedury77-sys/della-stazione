@@ -2,15 +2,12 @@ import Link from "next/link";
 import { site } from "@/data/site";
 import { PhoneIcon } from "./Icons";
 import { Logo } from "./Logo";
+import { Promo } from "./Promo";
 
 export function Header() {
   return (
     <>
-      {site.promo && (
-      <p className="promo">
-        <Link href="/#formules">{site.promo}</Link>
-      </p>
-      )}
+      <Promo messages={site.bandeau} />
       <header className="header">
         <div className="wrap header__inner">
           <Logo />

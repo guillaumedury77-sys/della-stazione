@@ -6,11 +6,12 @@ import { HeroDoodles } from "@/components/HeroDoodles";
 import { Marquee } from "@/components/Marquee";
 import { MapConsent } from "@/components/MapConsent";
 import { MenuExplorer } from "@/components/MenuExplorer";
+import { hasOrderLinks, OrderLinks } from "@/components/OrderLinks";
 import { Photo } from "@/components/Photo";
 import { BOISSONS, DESSERTS, FORMULES, formatPrice, ingredientLine, PIZZAS, pizzasIn } from "@/data/menu";
 import { OWNER, SITE_PHOTOS } from "@/data/photos";
 import { REVIEWS } from "@/data/reviews";
-import { DAYS, formatSlots, fullAddress, openingGroups, openingHeadline, site, slotsFor } from "@/data/site";
+import { DAYS, formatSlots, fullAddress, openingGroups, openingHeadline, servicesPhrase, site, slotsFor } from "@/data/site";
 import { jsonLdScript, restaurantJsonLd } from "@/lib/jsonld";
 
 /** Boissons alcoolisées : déclenchent le message sanitaire obligatoire (loi Evin). */
@@ -28,7 +29,7 @@ const PILLARS = [
   {
     icon: <SliceIcon />,
     title: "Une carte complète",
-    text: `${PIZZAS.length} recettes : classiques, traditionnelles, spéciales, les spécialités Stazione et des pizzas au Nutella pour le dessert.`,
+    text: `${PIZZAS.length} recettes : classiques, traditionnelles, spéciales, les spécialités Stazione, des panuozzo et des pizzas au Nutella pour le dessert.`,
   },
   {
     icon: <CheckIcon />,
@@ -43,7 +44,7 @@ const PILLARS = [
   {
     icon: <PinIcon />,
     title: "Au cœur de Marseille",
-    text: "À 2 minutes à pied de la gare Saint-Charles, métro M1 et M2. Sur place, à emporter ou en livraison.",
+    text: `À 2 minutes à pied de la gare Saint-Charles, métro M1 et M2. ${servicesPhrase(site.services)}.`,
   },
 ];
 
@@ -70,8 +71,8 @@ export default function Home() {
             </h1>
             <p className="hero__tagline">{site.tagline}</p>
             <p className="hero__text">
-              Pizzas, spécialités Stazione et pizzas au Nutella, au {site.address.street}. Sur place, à emporter ou en
-              livraison.
+              Pizzas, spécialités Stazione, panuozzo et pizzas au Nutella, au {site.address.street}.{" "}
+              {servicesPhrase(site.services)}.
             </p>
             <div className="hero__ctas">
               <a className="btn btn--red" href="#carte">
@@ -82,6 +83,12 @@ export default function Home() {
                 {site.phone}
               </a>
             </div>
+            {hasOrderLinks && (
+              <p className="hero__order">
+                <span>Commander en ligne :</span>
+                <OrderLinks className="hero__order-link" short />
+              </p>
+            )}
             <ul className="hero__chips">
               <li>
                 <a href={site.googleReviewsUrl} target="_blank" rel="noopener noreferrer">
@@ -148,6 +155,11 @@ export default function Home() {
                 <PhoneIcon />
                 {site.phone}
               </a>
+              {hasOrderLinks && (
+                <p className="delivery__order">
+                  Aussi sur <OrderLinks className="delivery__link" short />
+                </p>
+              )}
             </div>
           </div>
 
@@ -156,13 +168,11 @@ export default function Home() {
               Nos formules
             </h2>
             <ul className="board__rows">
-              {FORMULES.map((f) => (
-                <li key={f.deal} className="board__row">
+              {FORMULES.map((f, i) => (
+                <li key={i} className="board__row">
                   <FormulePizzas formule={f} />
                   <span className="board__what">
-                    <strong>
-                      {f.qty} {f.title}
-                    </strong>
+                    <strong>{f.qty > 0 ? `${f.qty} ${f.title}` : f.title}</strong>
                     {f.detail && <span>{f.detail}</span>}
                   </span>
                   <span className="board__deal">
@@ -205,9 +215,9 @@ export default function Home() {
         <div className="wrap special">
           <div className="special__photo special__photo--boats" data-reveal="zoom">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/photos/stazione-fromage.webp" alt="Spécialité Stazione Fromage" width={535} height={304} />
+            <img src="/photos/stazione-classique.webp" alt="Spécialité Stazione Feta" width={551} height={303} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/photos/stazione-legumes.webp" alt="Spécialité Stazione Légumes" width={271} height={145} />
+            <img src="/photos/stazione-legumes.webp" alt="Spécialité Stazione Veggie" width={271} height={145} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/photos/stazione-gold.webp" alt="Spécialité Stazione Gold" width={549} height={303} />
           </div>
@@ -216,7 +226,7 @@ export default function Home() {
               Les spécialités Stazione
             </h2>
             <p className="lead" data-reveal>
-              Les créations de la maison, à découvrir en plus des pizzas.
+              Les créations de la maison : la croûte est généreusement fourrée à la mozzarella.
             </p>
             <ul className="special__list" data-reveal>
               {specialites.map((b) => (
@@ -244,14 +254,13 @@ export default function Home() {
               La carte
             </h2>
             <p className="lead">
-              Toutes nos pizzas, avec leurs ingrédients et leurs prix.
+              Toutes nos pizzas et nos panuozzo, avec leurs ingrédients et leurs prix.
             </p>
           </div>
         </div>
         <MenuExplorer />
         <p className="wrap carte__note">
-          Prix en euros, toutes taxes comprises, service compris. La liste des allergènes de chaque pizza est disponible sur
-          demande au restaurant ou par téléphone.
+          Prix en euros, toutes taxes comprises, service compris.
         </p>
       </section>
 
@@ -368,6 +377,14 @@ export default function Home() {
               <a className="info__phone" href={`tel:${site.phoneIntl}`}>
                 {site.phone}
               </a>
+              {hasOrderLinks && (
+                <div className="info__order">
+                  <p>Ou en ligne :</p>
+                  <div className="info__order-links">
+                    <OrderLinks />
+                  </div>
+                </div>
+              )}
               <div className="services">
                 {site.services.map((s) => (
                   <span key={s}>{s}</span>

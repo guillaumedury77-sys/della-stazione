@@ -22,9 +22,20 @@ function merge<T extends object>(base: T, over?: Partial<T>): T {
 const list = <T,>(base: T[], over?: T[]) => (over && over.length > 0 ? over : base);
 
 export const CONTENT: SiteContent = {
-  infos: merge(D.infos, cms?.infos),
-  offres: merge(D.offres, cms?.offres),
+  infos: {
+    ...merge(D.infos, cms?.infos),
+    // Liens de commande : une case vide dans l'admin retire le bouton (pas de retour à la valeur d'origine).
+    ...(cms && { uberEats: cms.infos?.uberEats ?? "", deliveroo: cms.infos?.deliveroo ?? "" }),
+  },
+  offres: (() => {
+    const o = merge(D.offres, cms?.offres);
+    // Ancien bandeau d'une seule phrase : repris tant que la liste de messages est vide.
+    const bandeau = (cms?.offres?.bandeau ?? []).filter(Boolean);
+    const promo = cms?.offres?.promo;
+    return { ...o, bandeau: !cms ? D.offres.bandeau : bandeau.length ? bandeau : promo ? [promo] : [] };
+  })(),
   horaires: merge(D.horaires, cms?.horaires),
+  apparence: merge(D.apparence, cms?.apparence),
   avis: { ...merge(D.avis, cms?.avis), extraits: cms?.avis?.extraits ?? D.avis.extraits },
   // Une carte sans aucune pizza serait forcément une erreur : on garde alors la carte d'origine.
   pizzas: list(D.pizzas, cms?.pizzas).map((p) => {

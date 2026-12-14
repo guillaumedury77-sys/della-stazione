@@ -76,6 +76,17 @@ export function openingHeadline(): { chip: string; marquee: string; sentence: st
   return { chip: "Voir les horaires", marquee: "Horaires sur le site", sentence: "selon les horaires ci-dessous" };
 }
 
+/** ["Sur place", "À emporter", "Livraison"] -> « Sur place, à emporter ou en livraison » */
+export function servicesPhrase(services: string[]): string {
+  const list = services.map((s, i) => {
+    const t = s.trim();
+    const low = i === 0 ? t : t.charAt(0).toLowerCase() + t.slice(1);
+    return /^livraison$/i.test(t) ? (i === 0 ? "En livraison" : "en livraison") : low;
+  });
+  if (list.length === 0) return "À emporter ou en livraison";
+  return list.length === 1 ? list[0]! : `${list.slice(0, -1).join(", ")} ou ${list.at(-1)}`;
+}
+
 /** "07 64 39 80 86" -> "+33764398086" */
 const toIntl = (phone: string) => {
   const digits = phone.replace(/\D/g, "");
@@ -93,9 +104,12 @@ export const site = {
   tagline: infos.tagline,
   /** Livraison gratuite à partir de ce montant de commande (€). */
   freeDeliveryFrom: offres.freeDeliveryFrom,
-  /** Bandeau orange en haut de toutes les pages. */
-  promo: offres.promo,
-  description: `Pizzeria Della Stazione, ${infos.street} à ${infos.city} (${infos.postalCode}), près de la gare Saint-Charles. Pizzas classiques, traditionnelles, spéciales, spécialités Stazione et pizzas au Nutella. Sur place, à emporter et en livraison.`,
+  /** Messages du bandeau collé en haut de toutes les pages. */
+  bandeau: offres.bandeau,
+  /** Commande en ligne (vide : pas de bouton). */
+  uberEats: infos.uberEats,
+  deliveroo: infos.deliveroo,
+  description: `Pizzeria Della Stazione, ${infos.street} à ${infos.city} (${infos.postalCode}), près de la gare Saint-Charles. Pizzas classiques, traditionnelles, spéciales, spécialités Stazione, panuozzo et pizzas au Nutella. ${servicesPhrase(infos.services)}.`,
   // À remplacer par le nom de domaine définitif avant la mise en ligne.
   url: "https://www.dellastazione-marseille.fr",
   phone: infos.phone,

@@ -1,11 +1,11 @@
 /**
- * Illustration d'une formule : une pile des pizzas qui y donnent droit, en photos détourées
- * (comme les spécialités Stazione), posées sur l'ardoise.
+ * Illustration d'une formule : une pile des pizzas qui y donnent droit, posées sur l'ardoise.
+ * Les pizzas choisies dans l'admin (« Pizzas montrées en photo ») passent en premier. Sans choix :
  * « 3 pizzas classiques, Anchois ou Emmental » montre l'Anchois ;
  * « 3 pizzas achetées » (toute la carte) garde la pile des spécialités Stazione.
  */
 import type { Formule, Pizza } from "@/data/content-types";
-import { PIZZAS } from "@/data/menu";
+import { getPizza, PIZZAS } from "@/data/menu";
 import { photoUrl, type PhotoRef } from "@/data/photos";
 
 /**
@@ -28,6 +28,7 @@ const CATEGORY_WORDS: [string, Pizza["category"]][] = [
   ["traditionnelle", "traditionnelles"],
   ["speciale", "speciales"],
   ["stazione", "stazione"],
+  ["panuozzo", "panuozzo"],
   ["mini", "mini"],
   ["nutella", "nutella"],
 ];
@@ -46,10 +47,23 @@ const PILE_GENERALE = ["fromage", "gold", "classique", "special", "legumes"].map
   cutout: true,
 }));
 
+const visuelOf = (p: Pizza): Visuel => cutoutOf(p) ?? { src: p.photo, cutout: false };
+
+/** Nombre de photos dans la pile : le nombre de pizzas de la formule, au moins 1, au plus 5. */
+const tailleDePile = (f: Formule, choisies: number) => Math.min(5, Math.max(f.qty, choisies, 1));
+
 export function visuelsForFormule(f: Formule): Visuel[] {
-  const text = norm(`${f.title} ${f.detail}`);
+  const choisies = (f.photos ?? []).map(getPizza).filter((p): p is Pizza => Boolean(p));
+  if (choisies.length > 0) {
+    const n = tailleDePile(f, choisies.length);
+    return Array.from({ length: n }, (_, i) => visuelOf(choisies[i % choisies.length]!));
+  }
+
+  // « Hors classiques » exclut une catégorie : on ne la prend pas pour celle de la formule.
+  const text = norm(`${f.title} ${f.detail}`).replace(/\bhors \w+/g, "");
   const category = CATEGORY_WORDS.find(([word]) => text.includes(word))?.[1];
-  if (!category) return Array.from({ length: f.qty }, (_, i) => PILE_GENERALE[i % PILE_GENERALE.length]!);
+  if (!category)
+    return Array.from({ length: tailleDePile(f, 0) }, (_, i) => PILE_GENERALE[i % PILE_GENERALE.length]!);
   const pool = PIZZAS.filter((p) => !category || p.category === category);
   if (pool.length === 0) return [];
 
@@ -60,7 +74,7 @@ export function visuelsForFormule(f: Formule): Visuel[] {
   // Photos détourées en priorité ; à défaut, photos rondes.
   const detourees = candidats.map(cutoutOf).filter((v): v is Visuel => v !== null);
   const base = detourees.length > 0 ? detourees : candidats.map((p) => ({ src: p.photo, cutout: false }));
-  return Array.from({ length: f.qty }, (_, i) => base[i % base.length]!);
+  return Array.from({ length: tailleDePile(f, 0) }, (_, i) => base[i % base.length]!);
 }
 
 export function FormulePizzas({ formule }: { formule: Formule }) {

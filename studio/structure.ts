@@ -2,6 +2,7 @@ import {orderableDocumentListDeskItem} from '@sanity/orderable-document-list'
 import type {StructureResolver} from 'sanity/structure'
 import {CATEGORIES} from './schemas/listes'
 import {
+  ApparenceIcon,
   AvisIcon,
   BoissonIcon,
   DessertIcon,
@@ -55,5 +56,7 @@ export const structure: StructureResolver = (S, context) => {
       unique('horaires', 'Horaires', HorairesIcon),
       unique('infos', 'Téléphone et adresse', InfosIcon),
       unique('avis', 'Avis Google', AvisIcon),
+      S.divider(),
+      unique('apparence', 'Apparence du site', ApparenceIcon),
     ])
 }

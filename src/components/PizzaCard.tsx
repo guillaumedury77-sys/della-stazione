@@ -24,7 +24,8 @@ export function PizzaBadges({ pizza }: { pizza: Pizza }) {
   );
 }
 
-export const pizzaLabel = (p: Pizza) => (p.category === "stazione" ? `${p.name}, spécialité Stazione` : p.name);
+export const pizzaLabel = (p: Pizza) =>
+  p.category === "stazione" ? `${p.name}, spécialité Stazione` : p.category === "panuozzo" ? `Panuozzo ${p.name}` : p.name;
 
 export function PizzaCard({ pizza }: { pizza: Pizza }) {
   const cat = getCategory(pizza.category);

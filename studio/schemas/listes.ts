@@ -5,6 +5,7 @@ export const CATEGORIES = [
   {title: 'Traditionnelles', value: 'traditionnelles'},
   {title: 'Spéciales', value: 'speciales'},
   {title: 'Spécialités Stazione', value: 'stazione'},
+  {title: 'Panuozzo', value: 'panuozzo'},
   {title: 'Mini', value: 'mini'},
   {title: 'Pizzas au Nutella', value: 'nutella'},
 ] as const

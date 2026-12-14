@@ -1,9 +1,11 @@
 /**
- * Documents uniques (un seul exemplaire chacun) : infos, offres, horaires, avis.
+ * Documents uniques (un seul exemplaire chacun) : infos, offres, horaires, avis, apparence.
  * Leur identifiant est fixe et égal à leur type (« infos », « horaires »…).
  */
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {AvisIcon, HorairesIcon, InfosIcon, OffresIcon} from '../tools/icones'
+import {CouleurInput} from '../tools/CouleurInput'
+import {FORMES, FormeInput} from '../tools/FormeInput'
+import {ApparenceIcon, AvisIcon, HorairesIcon, InfosIcon, OffresIcon} from '../tools/icones'
 import {JOURS} from './listes'
 
 // ——— Horaires
@@ -157,6 +159,18 @@ export const infos = defineType({
       description: 'Exemple : https://www.instagram.com/… Laissez vide pour ne pas afficher de lien.',
       type: 'url',
     }),
+    defineField({
+      name: 'uberEats',
+      title: 'Lien Uber Eats (facultatif)',
+      description: 'Ajoute un bouton « Commander sur Uber Eats ». Laissez vide pour retirer le bouton.',
+      type: 'url',
+    }),
+    defineField({
+      name: 'deliveroo',
+      title: 'Lien Deliveroo (facultatif)',
+      description: 'Ajoute un bouton « Commander sur Deliveroo ». Laissez vide pour retirer le bouton.',
+      type: 'url',
+    }),
   ],
   preview: {prepare: () => ({title: 'Téléphone et adresse'})},
 })
@@ -170,12 +184,21 @@ export const offres = defineType({
   icon: OffresIcon,
   fields: [
     defineField({
-      name: 'promo',
-      title: 'Bandeau orange en haut du site',
-      description: 'Une phrase courte. Exemple : « Livraison gratuite dès 8 € de commande ».',
-      type: 'string',
-      validation: (r) => r.max(110).warning('Plus court, ce sera plus lisible sur téléphone.'),
+      name: 'bandeau',
+      title: 'Messages du bandeau du haut',
+      description:
+        'Le bandeau reste visible en haut de l’écran. Les messages s’affichent l’un après l’autre. Une phrase courte par message. Faites-les glisser pour changer l’ordre.',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'string',
+          validation: (r) => r.max(70).warning('Plus court, le message tiendra sur une ligne de téléphone.'),
+        }),
+      ],
+      validation: (r) => r.max(6),
     }),
+    // Ancien bandeau d'une seule phrase, remplacé par « bandeau » : gardé invisible pour ne rien perdre.
+    defineField({name: 'promo', title: 'Ancien bandeau', type: 'string', hidden: true}),
     defineField({
       name: 'freeDeliveryFrom',
       title: 'Livraison gratuite à partir de (€)',
@@ -195,14 +218,16 @@ export const offres = defineType({
           fields: [
             defineField({
               name: 'qty',
-              title: 'Nombre de pizzas',
+              title: 'Nombre de pizzas (facultatif)',
+              description: 'Laissez vide pour une formule sans nombre, par exemple « Formule Panuozzo ou Spécialité ».',
               type: 'number',
-              validation: (r) => r.required().integer().min(1),
+              validation: (r) => r.integer().min(1),
             }),
             defineField({
               name: 'title',
-              title: 'Texte après le nombre',
-              description: 'Exemple : « pizzas classiques » ou « pizzas achetées ».',
+              title: 'Nom de la formule',
+              description:
+                'Affiché après le nombre. Exemple : « pizzas classiques », « pizzas achetées » ou « Formule Panuozzo ou Spécialité ».',
               type: 'string',
               validation: (r) => r.required(),
             }),
@@ -215,10 +240,23 @@ export const offres = defineType({
               validation: (r) => r.required(),
             }),
             defineField({name: 'dealDetail', title: 'Variante (facultatif)', description: 'Exemple : « ou 1 bouteille de vin ».', type: 'string'}),
+            defineField({
+              name: 'pizzasPhoto',
+              title: 'Pizzas montrées en photo (facultatif)',
+              description:
+                'Les pizzas dont la photo illustre la formule, dans l’ordre. Laissez vide pour un choix automatique.',
+              type: 'array',
+              of: [defineArrayMember({type: 'reference', to: [{type: 'pizza'}], options: {disableNew: true}})],
+              validation: (r) => r.max(5).unique(),
+            }),
           ],
           preview: {
-            select: {qty: 'qty', title: 'title', deal: 'deal'},
-            prepare: ({qty, title, deal}) => ({title: `${qty ?? '?'} ${title ?? ''}`, subtitle: deal}),
+            select: {qty: 'qty', title: 'title', deal: 'deal', media: 'pizzasPhoto.0.photo'},
+            prepare: ({qty, title, deal, media}) => ({
+              title: qty ? `${qty} ${title ?? ''}` : (title ?? ''),
+              subtitle: deal,
+              media,
+            }),
           },
         }),
       ],
@@ -267,4 +305,70 @@ export const avis = defineType({
   preview: {prepare: () => ({title: 'Avis Google'})},
 })
 
-export const SINGLETONS = ['infos', 'offres', 'horaires', 'avis'] as const
+// ——— Apparence du site
+
+const couleur = (name: string, title: string, description: string, defaut: string) =>
+  defineField({
+    name,
+    title,
+    description: `${description} Couleur d’origine : ${defaut}.`,
+    type: 'string',
+    options: {defaut} as never,
+    components: {input: CouleurInput},
+    validation: (r) =>
+      r.custom((v) => (!v || /^#[0-9a-f]{6}$/i.test(v) ? true : 'Format attendu : # suivi de 6 caractères, par exemple #F4A43A.')),
+  })
+
+export const apparence = defineType({
+  name: 'apparence',
+  title: 'Apparence du site',
+  type: 'document',
+  icon: ApparenceIcon,
+  groups: [
+    {name: 'couleurs', title: 'Couleurs', default: true},
+    {name: 'photos', title: 'Cadre des photos'},
+  ],
+  fields: [
+    {...couleur('accent', 'Couleur principale', 'Boutons, bandeau du haut, prix et petits textes de couleur.', '#F4A43A'), group: 'couleurs'},
+    {...couleur('ardoise', 'Couleur foncée', 'En-tête, haut de la page d’accueil, partie « Formules » et pied de page.', '#2F4352'), group: 'couleurs'},
+    {...couleur('fond', 'Couleur du fond', 'Le fond clair des pages.', '#FFF8EE'), group: 'couleurs'},
+    {...couleur('titres', 'Titres des catégories', 'Les titres « Classiques », « Spéciales »… et l’onglet actif de la carte.', '#2F4352'), group: 'couleurs'},
+    {...couleur('bandeauFond', 'Fond du bandeau du haut', 'Par défaut, la couleur principale.', '#F4A43A'), group: 'couleurs'},
+    {
+      ...couleur('bandeauTexte', 'Texte du bandeau du haut', 'Si la couleur choisie se lit mal sur le fond, le site prend une couleur plus lisible.', '#22323E'),
+      group: 'couleurs',
+    },
+    defineField({
+      name: 'cadreForme',
+      title: 'Forme des photos de pizzas',
+      description: 'Pour les photos prises du dessus. Les photos détourées (spécialités Stazione, panuozzo) restent entières.',
+      type: 'string',
+      group: 'photos',
+      options: {list: FORMES.map((f) => ({title: f.title, value: f.value}))},
+      components: {input: FormeInput},
+      initialValue: 'rond',
+    }),
+    defineField({
+      name: 'cadreEpaisseur',
+      title: 'Bord autour des photos',
+      type: 'number',
+      group: 'photos',
+      options: {
+        list: [
+          {title: 'Aucun', value: 0},
+          {title: 'Fin', value: 3},
+          {title: 'Moyen', value: 6},
+          {title: 'Épais', value: 10},
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 0,
+    }),
+    {...couleur('cadreCouleur', 'Couleur du bord', 'Visible si un bord est choisi ci-dessus.', '#FFFFFF'), group: 'photos'},
+    {...couleur('fondPhotos', 'Fond derrière les photos', 'Le carré derrière chaque photo de pizza. Par défaut, la couleur foncée.', '#2F4352'), group: 'photos'},
+  ],
+  preview: {prepare: () => ({title: 'Apparence du site'})},
+})
+
+export const SINGLETONS = ['infos', 'offres', 'horaires', 'avis', 'apparence'] as const

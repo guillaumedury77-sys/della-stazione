@@ -26,11 +26,31 @@ export interface Creneau {
 export type Horaires = Record<Day, Creneau> & { message: string };
 
 export interface Formule {
+  /** Nombre de pizzas (0 : pas de nombre, par exemple « Formule Panuozzo ou Spécialité »). */
   qty: number;
   title: string;
   detail: string;
   deal: string;
   dealDetail: string;
+  /** Pizzas montrées en photo (slugs), choisies dans l'admin. Vide : choix automatique. */
+  photos?: string[];
+}
+
+export type FormeCadre = "rond" | "arrondi" | "carre" | "arche" | "feuille";
+
+/** Couleurs et cadres choisis dans l'admin. Chaque case vide garde la valeur d'origine. */
+export interface Apparence {
+  fond?: string;
+  accent?: string;
+  ardoise?: string;
+  titres?: string;
+  bandeauFond?: string;
+  bandeauTexte?: string;
+  fondPhotos?: string;
+  cadreForme?: FormeCadre;
+  cadreCouleur?: string;
+  /** Épaisseur du bord en pixels (0 : pas de bord). */
+  cadreEpaisseur?: number;
 }
 
 export interface Review {
@@ -78,13 +98,20 @@ export interface SiteContent {
     services: string[];
     access: string[];
     instagram: string;
+    /** Liens de commande en ligne (vides : pas de bouton). */
+    uberEats: string;
+    deliveroo: string;
   };
   offres: {
+    /** Ancien bandeau d'une seule phrase (remplacé par `bandeau`). */
     promo: string;
+    /** Messages du bandeau du haut, affichés l'un après l'autre. */
+    bandeau: string[];
     freeDeliveryFrom: number;
     formules: Formule[];
   };
   horaires: Horaires;
+  apparence: Apparence;
   avis: {
     note: string;
     nombre: number;

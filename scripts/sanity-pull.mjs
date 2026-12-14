@@ -36,19 +36,22 @@ if (!projectId) {
 
 const PHOTO = `photo{crop, hotspot, asset->{_id, url, metadata{hasAlpha, dimensions}}}`;
 const QUERY = `{
-  "infos": *[_id == "infos"][0]{phone, street, postalCode, city, tagline, services, access, instagram},
-  "offres": *[_id == "offres"][0]{promo, freeDeliveryFrom, formules[]{qty, title, detail, deal, dealDetail}},
+  "infos": *[_id == "infos"][0]{phone, street, postalCode, city, tagline, services, access, instagram, uberEats, deliveroo},
+  "offres": *[_id == "offres"][0]{promo, bandeau, freeDeliveryFrom,
+    formules[]{qty, title, detail, deal, dealDetail, "photos": pizzasPhoto[]._ref}},
+  "apparence": *[_id == "apparence"][0]{fond, accent, ardoise, titres, bandeauFond, bandeauTexte, fondPhotos,
+    cadreForme, cadreCouleur, cadreEpaisseur},
   "horaires": *[_id == "horaires"][0]{message, ${JOURS.join(", ")}},
   "avis": *[_id == "avis"][0]{note, nombre, extraits[]{author, text, when}},
   "pizzas": *[_type == "pizza" && available != false && defined(name) && defined(category) && defined(price)]
-    | order(orderRank asc){name, "slug": slug.current, category, tip, price, priceWithCan, base, toppings, afterBake,
+    | order(orderRank asc){_id, name, "slug": slug.current, category, tip, price, priceWithCan, base, toppings, afterBake,
       vegetarian, spicy, shape, ${PHOTO}},
   "desserts": *[_type == "dessert" && available != false && defined(name) && defined(price)] | order(orderRank asc){name, price, ${PHOTO}},
   "boissons": *[_type == "boisson" && available != false && defined(name) && defined(price)] | order(orderRank asc){name, price, ${PHOTO}}
 }`;
 
 async function fetchSanity() {
-  const url = new URL(`https://${projectId}.apicdn.sanity.io/v${API_VERSION}/data/query/${dataset}`);
+  const url = new URL(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}`);
   url.searchParams.set("query", QUERY);
   url.searchParams.set("perspective", "published");
   const res = await fetch(url);
@@ -108,10 +111,13 @@ const strip = (o) => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) =
 async function shape(r) {
   const used = new Set();
   const pizzas = [];
+  /** identifiant Sanity -> adresse de la page (pour les photos des formules) */
+  const slugById = new Map();
   for (const p of r.pizzas ?? []) {
     let slug = p.slug || slugify(p.name);
     for (let n = 2; used.has(slug); n++) slug = `${p.slug || slugify(p.name)}-${n}`;
     used.add(slug);
+    slugById.set(p._id, slug);
     const photo = await savePhoto(p.photo);
     pizzas.push(
       strip({
@@ -152,15 +158,19 @@ async function shape(r) {
     ...(r.offres && {
       offres: strip({
         ...r.offres,
+        bandeau: clean(r.offres.bandeau),
         formules: r.offres.formules?.map((f) => ({
-          qty: f.qty ?? 1,
+          qty: f.qty ?? 0,
           title: f.title ?? "",
           detail: f.detail ?? "",
           deal: f.deal ?? "",
           dealDetail: f.dealDetail ?? "",
+          // Pizzas masquées ou supprimées : ignorées.
+          photos: (f.photos ?? []).map((id) => slugById.get(id)).filter(Boolean),
         })),
       }),
     }),
+    ...(r.apparence && { apparence: strip(r.apparence) }),
     ...(h && {
       horaires: {
         message: h.message ?? "",

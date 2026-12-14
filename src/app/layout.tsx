@@ -5,6 +5,10 @@ import { Header } from "@/components/Header";
 import { MobileBar } from "@/components/MobileBar";
 import { Reveal } from "@/components/Reveal";
 import { site } from "@/data/site";
+import { buildTheme } from "@/data/theme";
+
+/** Couleurs et cadres choisis dans l'admin (« Apparence »). */
+const theme = buildTheme();
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -25,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: theme.themeColor,
   width: "device-width",
   initialScale: 1,
 };
@@ -34,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
+        {theme.css && <style dangerouslySetInnerHTML={{ __html: theme.css }} />}
         {/* Active les apparitions au défilement avant l'affichage ; filet de sécurité si le script ne démarre pas. */}
         <script
           dangerouslySetInnerHTML={{

@@ -7,7 +7,7 @@ import {useEffect, useState, type ComponentType, type ReactNode} from 'react'
 import {useClient} from 'sanity'
 import {useRouter} from 'sanity/router'
 import {JOURS} from '../schemas/listes'
-import {AvisIcon, BoissonIcon, DessertIcon, HorairesIcon, InfosIcon, OffresIcon, PizzaIcon} from './icones'
+import {ApparenceIcon, AvisIcon, BoissonIcon, DessertIcon, HorairesIcon, InfosIcon, OffresIcon, PizzaIcon} from './icones'
 
 const SITE_URL = process.env.SANITY_STUDIO_SITE_URL || 'https://www.dellastazione-marseille.fr'
 const API = {apiVersion: '2025-02-19'}
@@ -20,6 +20,7 @@ const NOMS: Record<string, string> = {
   offres: 'Offres et bandeau',
   horaires: 'Horaires',
   avis: 'Avis Google',
+  apparence: 'Apparence du site',
 }
 
 interface Brouillon {
@@ -37,6 +38,7 @@ interface Resume {
   boissons: number
   phone?: string
   promo?: string
+  bandeau?: string[]
   formules?: number
   note?: string
   nombre?: number
@@ -50,6 +52,7 @@ const RESUME = `{
   "boissons": ${enLigne('boisson')},
   "phone": *[_id == "infos"][0].phone,
   "promo": *[_id == "offres"][0].promo,
+  "bandeau": *[_id == "offres"][0].bandeau,
   "formules": count(*[_id == "offres"][0].formules),
   "note": *[_id == "avis"][0].note,
   "nombre": *[_id == "avis"][0].nombre,
@@ -258,14 +261,29 @@ export function Accueil() {
 
             <Section titre="Le restaurant">
               <Ligne icon={HorairesIcon} titre="Horaires" detail={resumeHoraires(resume?.horaires) || 'Heures d’ouverture et fermetures exceptionnelles'} onClick={() => ouvrir('horaires')} />
-              <Ligne icon={OffresIcon} titre="Offres et bandeau" detail={resume?.promo || 'Formules, livraison gratuite, bandeau du haut'} valeur={n(resume?.formules, 'formules')} onClick={() => ouvrir('offres')} />
-              <Ligne icon={InfosIcon} titre="Téléphone et adresse" detail="Numéro, adresse, slogan, Instagram" valeur={resume?.phone} onClick={() => ouvrir('infos')} />
+              <Ligne
+                icon={OffresIcon}
+                titre="Offres et bandeau"
+                detail={resume?.bandeau?.filter(Boolean).join(' · ') || resume?.promo || 'Formules, livraison gratuite, bandeau du haut'}
+                valeur={n(resume?.formules, 'formules')}
+                onClick={() => ouvrir('offres')}
+              />
+              <Ligne icon={InfosIcon} titre="Téléphone et adresse" detail="Numéro, adresse, slogan, liens Uber Eats et Deliveroo" valeur={resume?.phone} onClick={() => ouvrir('infos')} />
               <Ligne
                 icon={AvisIcon}
                 titre="Avis Google"
                 detail="Avis mis en avant. La note se met à jour chaque nuit."
                 valeur={resume?.note ? `${resume.note} · ${resume.nombre ?? '?'} avis` : undefined}
                 onClick={() => ouvrir('avis')}
+              />
+            </Section>
+
+            <Section titre="Le site">
+              <Ligne
+                icon={ApparenceIcon}
+                titre="Apparence du site"
+                detail="Couleurs du site et du bandeau, forme et bord des photos de pizzas"
+                onClick={() => ouvrir('apparence')}
               />
             </Section>
           </Stack>

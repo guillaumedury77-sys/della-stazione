@@ -10,7 +10,8 @@
     "deploy": "sanity deploy",
     "import-carte": "sanity exec scripts/importer-carte.ts --with-user-token",
     "typecheck": "tsc --noEmit",
-    "correctifs": "sanity exec scripts/correctifs.ts --with-user-token"
+    "correctifs": "sanity exec scripts/correctifs.ts --with-user-token",
+    "maj-carte": "sanity exec scripts/maj-carte-decembre.ts --with-user-token"
   },
   "dependencies": {
     "@sanity/icons": "^5.4.1",

@@ -65,6 +65,10 @@ export const INGREDIENTS = {
   balsamique: { label: "balsamique", diet: "veg", glyph: "drizzle", color: "#3A1F1A" },
   huileTruffe: { label: "huile d'olive à la truffe", diet: "veg", glyph: "drizzle", color: "#C9A43A" },
   jauneOeuf: { label: "jaune d'œuf", diet: "veg", glyph: "yolk", color: "#F7A21B" },
+  pesto: { label: "pesto", diet: "veg", glyph: "drizzle", color: "#4E8B3A" },
+  huileOlive: { label: "huile d'olive", diet: "veg", glyph: "drizzle", color: "#C9B13A" },
+  pestoOuBalsamique: { label: "sauce pesto ou sauce balsamique", diet: "veg", glyph: "drizzle", color: "#4E8B3A" },
+  huileOuBalsamique: { label: "huile d'olive ou sauce balsamique", diet: "veg", glyph: "drizzle", color: "#3A1F1A" },
 
   jambon: { label: "jambon", diet: "meat", glyph: "square", color: "#E9A3A0" },
   jambonCuit: { label: "jambon cuit", diet: "meat", glyph: "square", color: "#E9A3A0" },
@@ -75,10 +79,12 @@ export const INGREDIENTS = {
   poulet: { label: "poulet", diet: "meat", glyph: "square", color: "#E8C79A" },
   kebab: { label: "kebab", diet: "meat", glyph: "strip", color: "#8C5A33", accent: "#6E4325" },
   viandeHachee: { label: "viande hachée", diet: "meat", glyph: "crumb", color: "#6F3D25" },
+  mortadella: { label: "mortadella", diet: "meat", glyph: "slice", color: "#E8A7A0" },
 
   anchois: { label: "anchois", diet: "fish", glyph: "strip", color: "#6B5A4A", accent: "#9C8B78" },
   thon: { label: "thon", diet: "fish", glyph: "crumb", color: "#C9A89A" },
   saumon: { label: "saumon fumé", diet: "fish", glyph: "curl", color: "#F08A5D" },
+  saumonCourt: { label: "saumon", diet: "fish", glyph: "curl", color: "#F08A5D" },
 
   // Douceurs
   banane: { label: "banane", diet: "veg", glyph: "slice", color: "#F7E39A", accent: "#E8C75A" },

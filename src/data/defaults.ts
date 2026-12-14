@@ -37,6 +37,7 @@ const toPizza = (p: PizzaSource): Pizza => {
 };
 
 const slot = (ouverture: string, fermeture: string) => ({ ferme: false, ouverture, fermeture });
+const midiSoir = { ferme: false, ouverture: "11:30", fermeture: "14:30", deuxServices: true, ouverture2: "18:00", fermeture2: "22:30" };
 
 export const DEFAULT_CONTENT: SiteContent = {
   infos: {
@@ -48,22 +49,31 @@ export const DEFAULT_CONTENT: SiteContent = {
     services: ["Sur place", "À emporter", "Livraison"],
     access: ["2 min à pied de la gare Saint-Charles", "Métro M1 et M2, arrêt Saint-Charles"],
     instagram: "",
+    uberEats: "https://www.ubereats.com/fr/store/pizzeria-della-stazione/kCY2znqkShWlukbpL_nEdg",
+    deliveroo: "https://deliveroo.fr/fr/menu/marseille/marseille-palais-longchamp/pizzeria-della-stazione-37-rue-de-la-rotonde",
   },
   offres: {
-    promo: "Livraison gratuite dès 8 € de commande, et 3 pizzas classiques pour 25 €",
+    promo: "",
+    bandeau: [
+      "Livraison gratuite dès 8 € de commande",
+      "3 pizzas classiques pour 25 €",
+      "Formule Panuozzo ou Spécialité à 11,50 €",
+    ],
     freeDeliveryFrom: 8,
     formules: FORMULES_INITIALES,
   },
   horaires: {
-    lundi: slot("16:30", "22:30"),
-    mardi: slot("16:30", "22:30"),
-    mercredi: slot("16:30", "22:30"),
-    jeudi: slot("16:30", "22:30"),
-    vendredi: slot("16:30", "23:00"),
-    samedi: slot("16:30", "23:00"),
-    dimanche: slot("16:30", "23:00"),
+    // Flyer de la pizzeria (décembre 2026).
+    lundi: midiSoir,
+    mardi: midiSoir,
+    mercredi: midiSoir,
+    jeudi: midiSoir,
+    vendredi: midiSoir,
+    samedi: slot("18:00", "22:30"),
+    dimanche: slot("18:00", "22:30"),
     message: "",
   },
+  apparence: {},
   avis: {
     note: "4,8",
     nombre: 436,

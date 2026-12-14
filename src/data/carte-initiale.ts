@@ -1,5 +1,5 @@
 /**
- * Carte d'origine, transcrite depuis la carte papier (décembre 2026).
+ * Carte d'origine, transcrite depuis la carte papier (mise à jour du 14 décembre 2026).
  * Sert de contenu par défaut quand l'admin Sanity n'est pas branché, et de base à l'import initial dans l'admin.
  * Une fois l'admin en service, c'est l'admin qui fait foi : ce fichier n'est plus à modifier.
  */
@@ -42,6 +42,14 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     price: 10,
     base: "tomate",
     toppings: ["emmentalRape", "olives"],
+  },
+  {
+    slug: "moitie-moitie",
+    tip: "Pour ceux qui hésitent entre l'Anchois et l'Emmental.",
+    name: "Moitié-moitié",
+    category: "classiques",
+    price: 10,
+    toppings: ["anchois", "emmentalRape", "olives"],
   },
 
   // ——— Traditionnelles
@@ -143,7 +151,7 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     category: "traditionnelles",
     price: 13,
     base: "choix",
-    toppings: ["mozzarella", "poulet", "oignons", "poivrons"],
+    toppings: ["mozzarella", "poulet", "poivrons"],
   },
   {
     slug: "4-fromages",
@@ -154,6 +162,15 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     base: "choix",
     toppings: ["mozzarella", "chevre", "gorgonzola"],
     afterBake: ["parmesan"],
+  },
+  {
+    slug: "provencale",
+    tip: "Pour les amateurs de légumes, sans viande.",
+    name: "Provençale",
+    category: "traditionnelles",
+    price: 13,
+    base: "choix",
+    toppings: ["mozzarella", "pommesDeTerre", "poivrons", "oignons", "champignons"],
   },
 
   // ——— Spéciales
@@ -211,7 +228,7 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     category: "speciales",
     price: 13.5,
     base: "creme",
-    toppings: ["mozzarella", "poulet", "champignons"],
+    toppings: ["mozzarella", "poulet", "champignons", "pommesDeTerre"],
   },
   {
     slug: "parma",
@@ -222,6 +239,15 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     base: "tomate",
     toppings: ["aubergine"],
     afterBake: ["jambonParme", "mozzarella"],
+  },
+  {
+    slug: "pesto",
+    tip: "Fraîche et parfumée, pour les amateurs de basilic.",
+    name: "Pesto",
+    category: "speciales",
+    price: 15,
+    base: "tomate",
+    toppings: ["mozzarella", "pesto", "poivrons", "tomateCerise", "stracciatella"],
   },
   {
     slug: "delizioso",
@@ -262,22 +288,13 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     afterBake: ["roquette", "jambonParme", "tomateCerise", "stracciatella", "huileTruffe"],
   },
 
-  // ——— Spécialités Stazione
-  {
-    slug: "stazione-fromage",
-    tip: "La plus simple des spécialités, pour les découvrir.",
-    name: "Fromage",
-    category: "stazione",
-    price: 8,
-    base: "creme",
-    toppings: ["emmental", "jauneOeuf"],
-  },
+  // ——— Spécialités Stazione (la croûte est fourrée à la mozzarella)
   {
     slug: "stazione-classique",
     tip: "Pour ceux qui aiment le petit goût salé de la feta.",
-    name: "Classique",
+    name: "Feta",
     category: "stazione",
-    price: 8.5,
+    price: 9,
     base: "creme",
     toppings: ["emmental", "feta", "jauneOeuf"],
   },
@@ -288,7 +305,7 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
     category: "stazione",
     price: 9,
     base: "tomate",
-    toppings: ["emmental", "viandeHachee", "poivrons", "jauneOeuf"],
+    toppings: ["emmental", "viandeHachee", "poivrons", "oignons", "jauneOeuf"],
   },
   {
     slug: "stazione-gold",
@@ -302,11 +319,46 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
   {
     slug: "stazione-legumes",
     tip: "Pour les végétariens et les amateurs de légumes.",
-    name: "Légumes",
+    name: "Veggie",
     category: "stazione",
     price: 9.5,
     base: "tomate",
-    toppings: ["emmental", "oignons", "poivrons", "champignonsCourt", "courgettes", "mozzarellaFrais"],
+    toppings: ["emmental", "oignons", "poivrons", "champignonsCourt", "courgettes", "stracciatella"],
+  },
+
+  // ——— Panuozzo : pains à pizza maison, préparés chaque jour
+  {
+    slug: "panuozzo-mortadella",
+    tip: "Le panuozzo à l'italienne, avec mortadella et stracciatella.",
+    name: "Mortadella",
+    category: "panuozzo",
+    price: 9,
+    toppings: ["mortadella", "roquette", "tomateCerise", "stracciatella", "huileOlive", "pestoOuBalsamique"],
+  },
+  {
+    slug: "panuozzo-saumon",
+    tip: "Frais et léger, pour les amateurs de saumon.",
+    name: "Saumon",
+    category: "panuozzo",
+    price: 9,
+    toppings: ["saumonCourt", "roquette", "stracciatella", "huileOuBalsamique"],
+  },
+  {
+    slug: "panuozzo-veggie",
+    tip: "Pour les végétariens et les amateurs de légumes.",
+    name: "Veggie",
+    category: "panuozzo",
+    price: 9,
+    base: "artichaut",
+    toppings: ["roquette", "tomateCerise", "aubergine", "courgettes", "huileOlive", "pestoOuBalsamique"],
+  },
+  {
+    slug: "panuozzo-di-parma",
+    tip: "Pour les amateurs de jambon de Parme.",
+    name: "Di Parma",
+    category: "panuozzo",
+    price: 9.5,
+    toppings: ["jambonParme", "roquette", "tomateCerise", "copeauxParmesan", "huileOlive", "pestoOuBalsamique"],
   },
 
   // ——— Mini : la carte donne le goût de chaque mini (Emmental, Champignons, Jambon, Chèvre miel)
@@ -388,9 +440,11 @@ export const PIZZAS_INITIALES: PizzaSource[] = [
 ];
 
 /** photo : identifiant Pexels (photo libre de droits), à remplacer par une photo de la pizzeria si possible. */
-export const DESSERTS_INITIAUX = [
+export const DESSERTS_INITIAUX: { name: string; price: number; photo: number | null }[] = [
   { name: "Tarte au Daim", price: 3.5, photo: 6612694 },
   { name: "Muffin", price: 3.5, photo: 4792403 },
+  { name: "Tiramisu", price: 3.5, photo: null },
+  { name: "Panuozzo Nutella", price: 5, photo: null },
 ];
 
 export const BOISSONS_INITIALES = [
@@ -402,7 +456,15 @@ export const BOISSONS_INITIALES = [
 ];
 
 export const FORMULES_INITIALES = [
-  { qty: 3, title: "pizzas classiques", detail: "Anchois ou Emmental", deal: "25 €", dealDetail: "" },
-  { qty: 3, title: "pizzas achetées", detail: "", deal: "1 bouteille offerte", dealDetail: "" },
-  { qty: 5, title: "pizzas achetées", detail: "", deal: "2 bouteilles offertes", dealDetail: "ou 1 bouteille de vin" },
+  { qty: 3, title: "pizzas classiques", detail: "Anchois ou Emmental", deal: "25 €", dealDetail: "", photos: ["anchois"] },
+  { qty: 3, title: "pizzas achetées", detail: "Hors classiques", deal: "1 bouteille offerte", dealDetail: "" },
+  { qty: 5, title: "pizzas achetées", detail: "Hors classiques", deal: "2 bouteilles offertes", dealDetail: "ou 1 bouteille de vin offerte" },
+  {
+    qty: 0,
+    title: "Formule Panuozzo ou Spécialité",
+    detail: "Au choix, avec une boisson 33 cl et un dessert au choix",
+    deal: "11,50 €",
+    dealDetail: "",
+    photos: ["panuozzo-mortadella", "stazione-gold"],
+  },
 ];

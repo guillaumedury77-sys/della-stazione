@@ -71,11 +71,18 @@ export const PIZZA_PHOTOS: Record<string, PhotoRef> = {
   "la-stazione": OWNER.laStazione,
   vegetariano: 5640015,
   tartuffo: OWNER.tartuffo,
+  "moitie-moitie": OWNER.anchois,
+  provencale: 5640015,
+  pesto: 31596394,
   "stazione-fromage": "/photos/stazione-fromage.webp",
   "stazione-classique": "/photos/stazione-classique.webp",
   "stazione-special": "/photos/stazione-special.webp",
   "stazione-gold": "/photos/stazione-gold.webp",
   "stazione-legumes": "/photos/stazione-legumes.webp",
+  "panuozzo-mortadella": "/photos/detoure-panuozzo.webp",
+  "panuozzo-saumon": "/photos/detoure-panuozzo.webp",
+  "panuozzo-veggie": "/photos/detoure-panuozzo.webp",
+  "panuozzo-di-parma": "/photos/detoure-panuozzo.webp",
   "mini-emmental": 5993865,
   "mini-champignons": 6147824,
   "mini-jambon": 12529119,
@@ -96,4 +103,5 @@ export const SITE_PHOTOS = {
 } satisfies Record<string, PhotoRef>;
 
 /** Photo détourée (fond transparent) : affichée entière sur fond ardoise plutôt que recadrée. */
-export const isCutout = (ref: PhotoRef): boolean => typeof ref === "string" && ref.startsWith("/photos/stazione-");
+export const isCutout = (ref: PhotoRef): boolean =>
+  typeof ref === "string" && (ref.startsWith("/photos/stazione-") || ref.startsWith("/photos/detoure-"));

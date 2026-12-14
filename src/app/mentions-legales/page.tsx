@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { fullAddress, site } from "@/data/site";
+import { fullAddress, servicesPhrase, site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Mentions légales et confidentialité",
@@ -26,12 +26,11 @@ export default function MentionsLegales() {
       <p>
         Le site {site.url.replace("https://", "")} est édité par :
         <br />
-        <Todo>Raison sociale</Todo>, <Todo>forme juridique (SARL, SAS, entreprise individuelle…)</Todo> au capital de{" "}
-        <Todo>montant</Todo> €, exploitant l&apos;enseigne {site.name}
+        MAYP, société à responsabilité limitée (SARL) au capital de 1 000 €, exploitant l&apos;enseigne {site.name}
         <br />
-        Siège social : <Todo>adresse du siège, si elle diffère de</Todo> {fullAddress}
+        Siège social : {fullAddress}
         <br />
-        Immatriculée au RCS de <Todo>ville</Todo> sous le numéro <Todo>numéro RCS / SIREN</Todo>
+        Immatriculée au RCS de Marseille sous le numéro 994 605 293
         <br />
         Numéro de TVA intracommunautaire : <Todo>numéro de TVA</Todo>
         <br />
@@ -39,12 +38,12 @@ export default function MentionsLegales() {
         <br />
         E-mail : <Todo>adresse e-mail de contact</Todo>
         <br />
-        Activité : pizzeria, sur place, à emporter et en livraison.
+        Activité : pizzeria. {servicesPhrase(site.services)}.
       </p>
 
       <h2 id="directeur">Directeur de la publication</h2>
       <p>
-        <Todo>Prénom et nom du gérant</Todo>, en qualité de <Todo>gérant / président</Todo>.
+        Yeghishe Mikayelyan et Arman Petrosyan, cogérants.
       </p>
 
       <h2 id="hebergeur">Hébergement</h2>
@@ -106,13 +105,10 @@ export default function MentionsLegales() {
         est consultable sur Google.
       </p>
 
-      <h2 id="prix">Prix, allergènes et alcool</h2>
+      <h2 id="prix">Prix et alcool</h2>
       <p>
         Les prix sont indiqués en euros, toutes taxes comprises, service compris. Ils sont donnés à titre indicatif : en
         cas d&apos;écart, les prix affichés au restaurant font foi.
-      </p>
-      <p>
-        La liste des allergènes présents dans chaque pizza est disponible sur demande au restaurant ou par téléphone.
       </p>
       <p>
         L&apos;abus d&apos;alcool est dangereux pour la santé, à consommer avec modération. La vente d&apos;alcool aux

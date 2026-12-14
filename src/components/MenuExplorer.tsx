@@ -29,7 +29,7 @@ export function MenuExplorer() {
     <>
       <div className="tabs-bar">
         <div className="wrap tabs-bar__inner">
-          <ul className="tabs" aria-label="Familles de pizzas">
+          <ul className="tabs" aria-label="Familles de la carte">
             {CATEGORIES.map((c) => (
               <li key={c.id}>
                 <a className="tab" href={`#${c.id}`} aria-current={active === c.id ? "true" : undefined}>

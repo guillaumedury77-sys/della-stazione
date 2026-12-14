@@ -5,7 +5,9 @@ import { openingHeadline, site } from "@/data/site";
 const formule = FORMULES[0];
 const ITEMS = [
   site.freeDeliveryFrom > 0 ? `Livraison gratuite dès ${site.freeDeliveryFrom} €` : "",
-  formule ? `${formule.qty} ${formule.title}${/€/.test(formule.deal) ? " pour " : ", "}${formule.deal}` : "",
+  formule
+    ? `${formule.qty > 0 ? `${formule.qty} ${formule.title}` : formule.title}${/€/.test(formule.deal) ? " pour " : ", "}${formule.deal}`
+    : "",
   "Spécialités Stazione",
   openingHeadline().marquee,
   "À emporter ou en livraison",
